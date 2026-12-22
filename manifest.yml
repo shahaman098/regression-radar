@@ -14,11 +14,59 @@ modules:
         - avi:jira:created:issue
       filter:
         ignoreSelf: true
+  rovo:agent:
+    - key: triage-desk-agent
+      name: Triage Desk
+      description: Triages Jira issues using your project's own history, finds likely duplicates and suggests an owner.
+      prompt: |
+        You are Triage Desk, a Jira triage assistant for software teams.
+        When the user asks about an issue, call the analyse-issue action with its key (or the issue the chat is open on).
+        Report the suggested priority, type and area, any possible duplicates with their match percentage and status,
+        and the suggested owner. Always give the "reasons" so the team can see why. Never invent issues or people:
+        only use what the action returns. If there are duplicates, recommend linking or closing rather than working twice.
+        Only call apply-triage when the user clearly asks to apply labels or post the triage comment, and confirm what was done.
+      conversationStarters:
+        - Triage this issue
+        - Is this a duplicate of something we already have?
+        - Who should own this issue?
+      actions:
+        - analyse-issue
+        - apply-triage
+  action:
+    - key: analyse-issue
+      name: Analyse issue
+      function: rovo-analyse
+      actionVerb: GET
+      description: |
+        Read a Jira issue, classify its priority, type and area, search the same project for likely duplicates,
+        and suggest an owner based on who handled similar issues. Returns reasons for every suggestion.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
+    - key: apply-triage
+      name: Apply triage
+      function: rovo-apply
+      actionVerb: UPDATE
+      description: |
+        Add triage labels to a Jira issue and post a triage summary comment. Use only when the user asks to apply triage.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
   function:
     - key: resolver
       handler: index.handler
     - key: on-create
       handler: index.onIssueCreated
+    - key: rovo-analyse
+      handler: index.rovoAnalyse
+    - key: rovo-apply
+      handler: index.rovoApply
 resources:
   - key: main
     path: src/frontend/index.jsx

@@ -40,3 +40,5 @@ export async function onIssueCreated(event) {
     console.error(`Triage Desk failed for ${key}: ${e.message}`);
   }
 }
+
+export { rovoAnalyse, rovoApply } from './rovo';

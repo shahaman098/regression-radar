@@ -140,3 +140,13 @@ export function adfComment(text) {
     }
   };
 }
+
+// Rovo passes the action inputs as payload keys, plus payload.context.jira when
+// the chat is opened on an issue. Prefer an explicit key, then the open issue.
+export function resolveIssueKey(payload) {
+  const raw = (payload && payload.issueKey) || (payload && payload.context && payload.context.jira && payload.context.jira.issueKey);
+  if (!raw) return null;
+  const key = String(raw).trim().toUpperCase();
+  return /^[A-Z][A-Z0-9_]+-\d+$/.test(key) ? key : null;
+}
+

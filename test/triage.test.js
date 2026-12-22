@@ -69,3 +69,11 @@ test('comment and ADF are well formed', () => {
   assert.equal(adf.body.type, 'doc');
   assert.equal(adf.body.content.length, text.split('\n').length);
 });
+
+import { resolveIssueKey } from '../src/triage.js';
+test('Rovo issue key comes from input, then the open issue, and is validated', () => {
+  assert.equal(resolveIssueKey({ issueKey: ' sup-12 ' }), 'SUP-12');
+  assert.equal(resolveIssueKey({ context: { jira: { issueKey: 'OPS-7' } } }), 'OPS-7');
+  assert.equal(resolveIssueKey({ issueKey: 'drop table' }), null);
+  assert.equal(resolveIssueKey({}), null);
+});
