@@ -18,12 +18,12 @@ async function safe(fn) {
 
 resolver.define('analyse', (req) => {
   const key = issueKeyFrom(req);
-  return key ? safe(() => analyseIssue(key)) : { error: 'No issue in context' };
+  return key ? safe(() => analyseIssue(key, { asUser: true })) : { error: 'No issue in context' };
 });
 
 resolver.define('report', (req) => {
   const key = issueKeyFrom(req);
-  return key ? safe(() => reportIssue(key, { force: true })) : { error: 'No issue in context' };
+  return key ? safe(() => reportIssue(key, { force: true, asUser: true })) : { error: 'No issue in context' };
 });
 
 export const handler = resolver.getDefinitions();

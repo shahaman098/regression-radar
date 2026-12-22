@@ -1,43 +1,86 @@
 // Regression Radar core: pure logic, no Forge imports, unit-tested with `node --test`.
 
 const STOP = new Set(
-  'a an and are as at be but by can do does for from has have how i if in into is it its me my no not of on or our so that the their then there these they this to was we were what when where which while who why will with you your after before just also still cannot cant dont doesnt wont please get got issue bug error fails failing failed when'.split(' ')
+  'a an and are as at be but by can do does for from has have how i if in into is it its me my no not of on or our so that the their then there these they this to was we were what when where which while who why will with you your after before just also still cannot cant dont doesnt wont please get got issue bug error fails failing failed when fix fixed fixes flaky test tests failure upgrade cve regression regressed broken works working'.split(' ')
 );
 
 export function normalise(text) {
   return String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function keywords(text, max = 5) {
-  const counts = new Map();
-  for (const w of normalise(text).split(' ')) {
-    if (w.length < 3 || STOP.has(w) || /^\d+$/.test(w)) continue;
-    counts.set(w, (counts.get(w) || 0) + 1);
-  }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, max).map(([w]) => w);
+// Light suffix stripping so "expires", "expired" and "expiring" match.
+export function stem(w) {
+  if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3);
+  if (w.length > 4 && w.endsWith('ed')) return w.slice(0, -2);
+  if (w.length > 4 && w.endsWith('es')) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+  return w;
 }
 
-export function similarity(a, b) {
+// Returns stems for scoring; with { raw: true } returns the word as first written,
+// which is what Jira's text search needs.
+export function keywords(text, max = 5, { raw = false } = {}) {
+  const counts = new Map();
+  const first = new Map();
+  for (const w of normalise(text).split(' ')) {
+    if (w.length < 3 || STOP.has(w) || /^\d+$/.test(w)) continue;
+    const t = stem(w);
+    if (STOP.has(t)) continue;
+    counts.set(t, (counts.get(t) || 0) + 1);
+    if (!first.has(t)) first.set(t, w);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
+    .slice(0, max)
+    .map(([t]) => (raw ? first.get(t) : t));
+}
+
+// Weighted overlap: rare words (high IDF across the candidate set) count more than
+// words that appear in every ticket, such as "test" or "error".
+export function similarity(a, b, idf = null) {
   const A = new Set(keywords(a, 50));
   const B = new Set(keywords(b, 50));
   if (!A.size || !B.size) return { score: 0, shared: [] };
-  let shared = 0;
-  const sharedWords = [];
-  for (const t of A) if (B.has(t)) { shared += 1; sharedWords.push(t); }
-  return { score: shared / (A.size + B.size - shared), shared: sharedWords };
+  const w = (t) => (idf && idf.has(t) ? idf.get(t) : 1);
+  let inter = 0;
+  let union = 0;
+  const shared = [];
+  for (const t of new Set([...A, ...B])) {
+    union += w(t);
+    if (A.has(t) && B.has(t)) { inter += w(t); shared.push(t); }
+  }
+  // Show evidence as the reporter wrote it, not as a stem.
+  const words = normalise(a).split(' ');
+  const display = shared.map((t) => words.find((x) => stem(x) === t) || t);
+  return { score: union ? inter / union : 0, shared: display };
 }
 
-const COMPONENT_BONUS = 0.15;
+export function idfOf(docs) {
+  const df = new Map();
+  for (const d of docs) for (const t of new Set(keywords(d, 50))) df.set(t, (df.get(t) || 0) + 1);
+  const n = docs.length || 1;
+  const idf = new Map();
+  for (const [t, c] of df) idf.set(t, Math.log(1 + n / c));
+  return idf;
+}
 
-// Score each resolved issue against the new bug. Shared words drive the score;
-// a shared component adds a small bonus. Every match carries its evidence.
-export function rankFixes(bug, fixes, { min = 0.2 } = {}) {
+export const MIN_SCORE = 0.2;
+export const LIKELY_SCORE = 0.35;
+const COMPONENT_BONUS = 0.1;
+const DESCRIPTION_BONUS = 0.1;
+
+// Score each resolved bug against the new bug. The summaries carry the score, so a
+// long description cannot dilute it; the description and a shared component only add
+// a small bonus. Every match carries its evidence.
+export function rankFixes(bug, fixes, { min = MIN_SCORE } = {}) {
   const bugComponents = new Set((bug.components || []).map((c) => c.toLowerCase()));
+  const idf = idfOf(fixes.map((f) => f.summary));
   return fixes
     .map((f) => {
-      const s = similarity(`${bug.summary} ${bug.description || ''}`, f.summary);
+      const s = similarity(bug.summary, f.summary, idf);
+      const d = bug.description ? similarity(bug.description, f.summary, idf) : { score: 0, shared: [] };
       const sharedComponents = (f.components || []).filter((c) => bugComponents.has(c.toLowerCase()));
-      const score = Math.min(1, s.score + (sharedComponents.length ? COMPONENT_BONUS : 0));
+      const score = Math.min(1, s.score + DESCRIPTION_BONUS * d.score + (sharedComponents.length ? COMPONENT_BONUS : 0));
       return { ...f, score, sharedWords: s.shared, sharedComponents };
     })
     .filter((f) => f.score >= min && f.sharedWords.length > 0)
@@ -47,7 +90,7 @@ export function rankFixes(bug, fixes, { min = 0.2 } = {}) {
 export function verdict(matches) {
   const top = matches[0];
   if (!top) return { level: 'none', label: 'No earlier fix looks like this bug' };
-  if (top.score >= 0.35) return { level: 'likely', label: `Likely regression of ${top.key}` };
+  if (top.score >= LIKELY_SCORE) return { level: 'likely', label: `Likely regression of ${top.key}` };
   return { level: 'possible', label: `Possible regression of ${top.key}` };
 }
 
@@ -55,7 +98,8 @@ export function analyse(bug, fixes) {
   const matches = rankFixes(bug, fixes);
   const v = verdict(matches);
   const top = matches[0] || null;
-  const dates = matches.map((m) => m.resolved).filter(Boolean).sort();
+  const strong = matches.filter((m) => m.score >= LIKELY_SCORE);
+  const dates = strong.map((m) => m.resolved).filter(Boolean).sort();
   return {
     issueKey: bug.key,
     summary: bug.summary,
@@ -63,21 +107,24 @@ export function analyse(bug, fixes) {
     headline: v.label,
     original: top,
     fixer: top && top.assignee ? top.assignee : null,
-    timesFixedBefore: matches.length,
+    timesFixedBefore: matches.filter((m) => m.score >= LIKELY_SCORE).length,
     firstFixed: dates[0] || null,
     lastFixed: dates[dates.length - 1] || null,
-    history: matches.slice(0, 5),
+    history: (strong.length > 1 ? strong : matches).slice(0, 5),
     searched: fixes.length
   };
 }
 
+// Jira treats several words in one text clause as all-required, so each keyword gets
+// its own clause, OR-ed together; ranking then happens in the app with evidence.
 export function buildJql(projectKey, issueKey, text) {
-  const words = keywords(text, 4);
+  const words = keywords(text, 6, { raw: true });
   if (!words.length || !projectKey) return null;
   const project = String(projectKey).replace(/[^A-Za-z0-9_]/g, '');
   const key = String(issueKey || '').replace(/[^A-Za-z0-9_-]/g, '');
   const notSelf = key ? ` AND key != ${key}` : '';
-  return `project = ${project}${notSelf} AND statusCategory = Done AND text ~ "${words.join(' ')}" ORDER BY resolutiondate DESC`;
+  const any = words.map((w) => `text ~ "${w}"`).join(' OR ');
+  return `project = ${project}${notSelf} AND statusCategory = Done AND (${any}) ORDER BY resolutiondate DESC`;
 }
 
 export function resolveIssueKey(payload) {
@@ -107,7 +154,7 @@ export function adfComment(r) {
     text('Regression Radar: ', bold),
     text(`${r.headline} (${Math.round(o.score * 100)}% match). It was resolved on ${day(o.resolved)}${versions ? ` in ${versions}` : ''}.`)
   ]));
-  if (r.fixer) {
+  if (r.fixer && r.verdict === 'likely') {
     content.push(para([text('Fixed last time by '), { type: 'mention', attrs: { id: r.fixer.accountId, text: `@${r.fixer.displayName}` } }, text('.')]));
   }
   content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));

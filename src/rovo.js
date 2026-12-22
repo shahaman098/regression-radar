@@ -35,16 +35,16 @@ async function run(payload, fn, verb) {
   }
 }
 
-export const rovoCheck = (payload) => run(payload, async (k) => brief(await analyseIssue(k)), 'check');
+export const rovoCheck = (payload) => run(payload, async (k) => brief(await analyseIssue(k, { asUser: true })), 'check');
 
 export const rovoHistory = (payload) =>
   run(payload, async (k) => {
-    const b = brief(await analyseIssue(k));
+    const b = brief(await analyseIssue(k, { asUser: true }));
     return { issue: b.issue, timesFixedBefore: b.timesFixedBefore, history: b.history, resolvedIssuesChecked: b.resolvedIssuesChecked };
   }, 'look up history for');
 
 export const rovoReport = (payload) =>
   run(payload, async (k) => {
-    const r = await reportIssue(k, { force: true });
+    const r = await reportIssue(k, { force: true, asUser: true });
     return { ...brief(r), done: r.original ? `Linked ${k} to ${r.original.key}, posted the evidence and notified ${r.fixer ? r.fixer.displayName : 'the team'}.` : `Posted on ${k} that no earlier fix matches.` };
   }, 'report on');

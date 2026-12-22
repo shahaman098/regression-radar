@@ -50,11 +50,10 @@ test('a bug with no earlier fix gets no verdict', () => {
   assert.equal(r.original, null);
 });
 
-test('JQL searches resolved work only and is sanitised', () => {
+test('JQL searches resolved work only, one clause per word, sanitised', () => {
   const jql = buildJql('APP', 'APP-77', 'session token "expires" password');
-  assert.match(jql, /^project = APP AND key != APP-77 AND statusCategory = Done AND text ~ "/);
-  assert.ok(!jql.slice(jql.indexOf('"') + 1, jql.lastIndexOf('"')).includes('"'));
-  assert.equal(buildJql('A;DROP', '', 'token'), 'project = ADROP AND statusCategory = Done AND text ~ "token" ORDER BY resolutiondate DESC');
+  assert.match(jql, /^project = APP AND key != APP-77 AND statusCategory = Done AND \(text ~ "\w+"( OR text ~ "\w+")+\) ORDER BY resolutiondate DESC$/);
+  assert.equal(buildJql('A;DROP', '', 'token'), 'project = ADROP AND statusCategory = Done AND (text ~ "token") ORDER BY resolutiondate DESC');
   assert.equal(buildJql(null, 'A-1', 'token'), null);
 });
 
@@ -78,4 +77,32 @@ test('comment is valid ADF, mentions the fixer and lists the history', () => {
 
 test('link body relates the new bug to the earlier fix', () => {
   assert.deepEqual(linkBody('APP-77', 'APP-10'), { type: { name: 'Relates' }, inwardIssue: { key: 'APP-77' }, outwardIssue: { key: 'APP-10' } });
+});
+
+test('a long description cannot drown a strong summary match', () => {
+  const long = 'Steps to reproduce: start the cluster, configure the driver, open a session. '.repeat(40);
+  const r = analyse({ key: 'APP-78', summary: 'Session token expires after password reset', description: long, components: [] }, fixes);
+  assert.equal(r.verdict, 'likely');
+});
+
+test('real case: a Cassandra regression is matched to the fix it undid', () => {
+  const pool = [
+    { key: 'CASSANDRA-21113', summary: 'PasswordObfuscator fails to obfuscate certain passwords', resolved: '2026-03-01T00:00:00Z', components: [] },
+    { key: 'CASSANDRA-20001', summary: 'Compaction throughput drops when many SSTables are flushed', resolved: '2026-02-01T00:00:00Z', components: [] },
+    { key: 'CASSANDRA-20002', summary: 'cqlsh prints wrong prompt after DROP KEYSPACE', resolved: '2026-01-01T00:00:00Z', components: [] }
+  ];
+  const r = analyse({ key: 'CASSANDRA-21559', summary: 'Regression in PasswordObfuscator for dollar-quoted passwords', components: [] }, pool);
+  assert.equal(r.original.key, 'CASSANDRA-21113');
+  assert.notEqual(r.verdict, 'none');
+});
+
+test('JQL sends whole words to Jira, never stems', () => {
+  assert.match(buildJql('APP', 'APP-1', 'token expires expired'), /text ~ "expires"/);
+  assert.doesNotMatch(buildJql('APP', 'APP-1', 'token expires expired'), /"expir"/);
+});
+
+test('only a likely match mentions the earlier fixer', () => {
+  const r = analyse(bug, fixes);
+  const possible = { ...r, verdict: 'possible', headline: 'Possible regression of APP-10' };
+  assert.doesNotMatch(JSON.stringify(adfComment(possible).body), /"type":"mention"/);
 });

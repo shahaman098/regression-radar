@@ -11,8 +11,10 @@ function adfToText(node) {
   return (node.content || []).map(adfToText).join(' ');
 }
 
-async function jira(path, options) {
-  const res = await api.asApp().requestJira(path, options);
+// Reads for a person (panel, Rovo) run as that person, so nobody sees an issue
+// through the app that Jira would hide from them. The trigger runs as the app.
+async function jira(path, options, asUser = false) {
+  const res = await (asUser ? api.asUser() : api.asApp()).requestJira(path, options);
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`Jira ${res.status}: ${body.slice(0, 200)}`);
@@ -23,8 +25,11 @@ async function jira(path, options) {
 
 const person = (u) => (u ? { accountId: u.accountId, displayName: u.displayName } : null);
 
-export async function analyseIssue(issueKey) {
-  const issue = await jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,project,labels,components`);
+const NOT_FIXED = /won.?t|duplicate|cannot reproduce|can.?t reproduce|not a bug|invalid|incomplete|declined|abandoned/i;
+const isBug = (type) => !type || /bug|defect/i.test(type.name || '');
+
+export async function analyseIssue(issueKey, { asUser = false } = {}) {
+  const issue = await jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,project,labels,components,issuetype`, undefined, asUser);
   const f = issue.fields;
   const bug = {
     key: issue.key || issueKey,
@@ -39,8 +44,12 @@ export async function analyseIssue(issueKey) {
   const jql = buildJql(projectKey, bug.key, `${bug.summary} ${bug.summary} ${bug.description}`);
   if (jql) {
     try {
-      const found = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${50}&fields=summary,assignee,resolutiondate,fixVersions,components,status`);
-      fixes = (found && found.issues ? found.issues : []).map((i) => ({
+      const found = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=summary,assignee,resolutiondate,fixVersions,components,status,issuetype,resolution`, undefined, asUser);
+      // Only real fixes count: bugs resolved as fixed, not stories, duplicates or "won't do".
+      const fixed = (found && found.issues ? found.issues : []).filter(
+        (i) => isBug(i.fields.issuetype) && !(i.fields.resolution && NOT_FIXED.test(i.fields.resolution.name || ''))
+      );
+      fixes = fixed.map((i) => ({
         key: i.key,
         summary: i.fields.summary || '',
         status: (i.fields.status && i.fields.status.name) || '',
@@ -54,15 +63,17 @@ export async function analyseIssue(issueKey) {
       console.error(`Regression Radar search failed: ${e.message}`);
     }
   }
-  return { ...analyse(bug, fixes), searchError, reported: (f.labels || []).includes(MARK) };
+  return { ...analyse(bug, fixes), isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
 }
 
 // Writes the verdict back to Jira: labels, an evidence comment that @mentions the
 // original fixer, and a "relates to" link to the earlier fix. Runs at most once per issue.
-export async function reportIssue(issueKey, { force = false } = {}) {
-  const r = await analyseIssue(issueKey);
+// Automatic runs (force=false) only speak up for a bug with a likely match; a person
+// can still post a possible match from the panel or Rovo.
+export async function reportIssue(issueKey, { force = false, asUser = false } = {}) {
+  const r = await analyseIssue(issueKey, { asUser });
   if (r.reported && !force) return r;
-  if (r.verdict === 'none' && !force) return r;
+  if (!force && (!r.isBug || r.verdict !== 'likely')) return r;
   const labels = [MARK, ...(r.verdict === 'none' ? [] : [SUSPECT])];
   await jira(route`/rest/api/3/issue/${issueKey}`, {
     method: 'PUT',
