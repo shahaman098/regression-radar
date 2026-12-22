@@ -14,7 +14,7 @@ Every verdict shows its evidence: the shared words and components. No data leave
 ## Surfaces
 - **Issue-created trigger** (`avi:jira:created:issue`): checks every new bug. If there is a likely match, it adds labels, posts an evidence comment that mentions the original fixer, and links the two issues. It posts once per issue and stays silent when it finds no likely match.
 - **Issue panel** (UI Kit): the verdict, the release check, the earlier fix, the recurrence history, and a button to link and notify.
-- **Project page** (UI Kit): the bugs this project has fixed more than once.
+- **Project page** (UI Kit): open bugs where an earlier fix has come back, and the groups of related bugs this project has fixed more than once.
 - **Rovo agent** with three actions: `check-regression` (GET), `compare-earlier-fixes` (GET, so Rovo can compare reports by meaning) and `report-regression` (UPDATE, only when asked). Try "Is this bug a regression?" or "Who fixed this last time?".
 
 ## Release check
@@ -26,7 +26,7 @@ A match alone does not prove a regression, so the app compares the bug's affecte
 ## Run it
 ```bash
 npm install
-npm test          # 19 unit tests on the matching and release logic
+npm test          # 21 unit tests on the matching and release logic
 forge register    # replaces the placeholder app id
 forge deploy
 forge install     # choose Jira and your site

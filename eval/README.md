@@ -1,13 +1,13 @@
 # Real-data check on public Apache Jira
 
-`check-apache.mjs` runs the production matcher (default thresholds) on public bugs from issues.apache.org/jira. For each bug it simulates Jira's search: up to 100 bugs resolved as Fixed before the new bug was filed, sharing any of its top six words.
+`check-apache.mjs` runs the production matcher (default thresholds) on public bugs from issues.apache.org/jira. For each bug it simulates Jira's search: up to 100 bugs resolved as Fixed before the new bug was filed, sharing any of its top six words, plus the project's 100 latest fixes.
 
 Run 22 Dec 2026, from the 3,000 most recently fixed issues per project:
 
 | Set | Bugs | Likely | Possible | None |
 |---|---|---|---|---|
-| Bugs labelled or titled "regression" (8 projects) | 355 | 9 | 30 | 316 |
-| Ordinary recent bugs (4 projects, controls) | 120 | 16 | 51 | 53 |
+| Bugs labelled or titled "regression" (8 projects) | 355 | 9 | 32 | 314 |
+| Ordinary recent bugs (4 projects, controls) | 120 | 16 | 54 | 50 |
 
 What it shows, honestly:
 - Most "regression" bugs get no verdict, often because the change that broke them is a feature, not an earlier bug fix, or the earlier fix is older than the 3,000-issue window.

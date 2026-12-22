@@ -232,29 +232,33 @@ export function linkBody(newKey, originalKey) {
 }
 
 // Project view: groups fixed bugs that match each other, so a team can see what it
-// keeps fixing. Each fix joins the group of its strongest match, if that is "likely".
+// keeps fixing. Two fixes belong together when they are at least a "possible" match and
+// share two words that are rare in this project, so "org.apache.cassandra" alone never
+// joins them.
 export function recurrence(fixes) {
-  const idf = idfOf(fixes.map((f) => f.summary));
+  const docs = fixes.map((f) => f.summary);
+  const idf = idfOf(docs);
+  const df = new Map();
+  for (const d of docs) for (const t of new Set(keywords(d, 50))) df.set(t, (df.get(t) || 0) + 1);
+  const rare = (w) => (df.get(stem(w)) || 0) <= Math.max(3, fixes.length * 0.03);
   const when = (f) => String(f.shipped || f.resolved || '');
   const ordered = [...fixes].sort((a, b) => when(a).localeCompare(when(b)));
-  const groups = [];
-  const groupOf = new Map();
+  const parent = ordered.map((_, i) => i);
+  const find = (i) => { while (parent[i] !== i) i = parent[i]; return i; };
+  const words = new Map();
   ordered.forEach((f, i) => {
-    let best = null;
-    for (const e of ordered.slice(0, i)) {
-      const s = similarity(f.summary, e.summary, idf);
-      if (s.score >= LIKELY_SCORE && s.shared.length > 1 && (!best || s.score > best.score)) best = { e, ...s };
+    for (let j = 0; j < i; j += 1) {
+      const s = similarity(f.summary, ordered[j].summary, idf);
+      const strong = s.shared.filter(rare);
+      if (s.score < MIN_SCORE || strong.length < 2) continue;
+      const [a, b] = [find(j), find(i)].sort((x, y) => x - y);
+      parent[b] = a;
+      words.set(a, [...new Set([...(words.get(a) || []), ...(words.get(b) || []), ...strong])]);
     }
-    if (!best) return;
-    let g = groupOf.get(best.e.key);
-    if (!g) {
-      g = { fixes: [best.e], words: best.shared };
-      groups.push(g);
-      groupOf.set(best.e.key, g);
-    }
-    g.fixes.push(f);
-    groupOf.set(f.key, g);
   });
+  const byRoot = new Map();
+  ordered.forEach((f, i) => { const r = find(i); byRoot.set(r, [...(byRoot.get(r) || []), f]); });
+  const groups = [...byRoot.entries()].filter(([, list]) => list.length > 1).map(([r, list]) => ({ fixes: list, words: words.get(r) || [] }));
   const byComponent = new Map();
   for (const g of groups) for (const f of g.fixes.slice(1)) for (const c of f.components && f.components.length ? f.components : ['No component']) byComponent.set(c, (byComponent.get(c) || 0) + 1);
   return {

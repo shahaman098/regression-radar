@@ -64,7 +64,18 @@ export async function projectRadar(projectKey) {
     token = found && found.nextPageToken;
     if (!token) break;
   }
-  return { projectKey, ...recurrence(toFixes({ issues })) };
+  const open = await jira(
+    route`/rest/api/3/search/jql?jql=${`project = "${String(projectKey).replace(/[^A-Za-z0-9_]/g, '')}" AND labels = ${SUSPECT} AND statusCategory != Done ORDER BY created DESC`}&maxResults=${20}&fields=summary,versions,created,issuelinks`,
+    undefined,
+    true
+  );
+  const returned = ((open && open.issues) || []).map((i) => ({
+    key: i.key,
+    summary: i.fields.summary || '',
+    affected: (i.fields.versions || []).map((v) => v.name).join(', '),
+    earlier: (i.fields.issuelinks || []).map((l) => (l.outwardIssue || l.inwardIssue || {}).key).filter(Boolean)
+  }));
+  return { projectKey, returned, ...recurrence(toFixes({ issues })) };
 }
 
 export async function analyseIssue(issueKey, { asUser = false } = {}) {
@@ -80,18 +91,26 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
   const projectKey = f.project && f.project.key;
 
   let fixes = [];
+  let candidates = [];
   let searchError = null;
   const jql = buildJql(projectKey, bug.key, `${bug.summary} ${bug.summary} ${bug.description}`);
   if (jql) {
     try {
-      const found = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=${FIX_FIELDS}`, undefined, asUser);
-      fixes = toFixes(found);
+      // The keyword search finds the candidates. The project's latest fixes are the
+      // background that tells a rare word from one this project uses in every ticket.
+      const latest = `project = "${projectKey}" AND key != ${bug.key} AND statusCategory = Done ORDER BY resolutiondate DESC`;
+      const [found, recent] = await Promise.all(
+        [jql, latest].map((q) => jira(route`/rest/api/3/search/jql?jql=${q}&maxResults=${100}&fields=${FIX_FIELDS}`, undefined, asUser))
+      );
+      candidates = toFixes(found);
+      const seen = new Set(candidates.map((c) => c.key));
+      fixes = [...candidates, ...toFixes(recent).filter((c) => !seen.has(c.key))];
     } catch (e) {
       searchError = e.message;
       console.error(`Regression Radar search failed: ${e.message}`);
     }
   }
-  return { ...analyse(bug, fixes), description: bug.description.slice(0, 1500), candidates: fixes, isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
+  return { ...analyse(bug, fixes), description: bug.description.slice(0, 1500), candidates, isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
 }
 
 // Writes the verdict back to Jira: labels, an evidence comment that @mentions the

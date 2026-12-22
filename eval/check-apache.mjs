@@ -13,7 +13,10 @@ function run(P, r) {
   const kw = new Set(keywords(`${bug.summary} ${bug.summary} ${bug.description}`, 6));
   // simulate Jira: any of 6 words, newest 100 resolved before the bug was filed
   const cands = [...pools[P].values()].filter(p => p.key !== r.key && p.resolved < created && keywords(p.summary, 50).some(w => kw.has(w))).sort((a,b)=>a.resolved<b.resolved?1:-1).slice(0,100);
-  return { bug, a: analyse(bug, cands), n: cands.length };
+  // plus the project's 100 latest fixes, as in src/jira.js
+  const have = new Set(cands.map((c) => c.key));
+  const latest = [...pools[P].values()].filter(p => p.key !== r.key && p.resolved < created).sort((a,b)=>a.resolved<b.resolved?1:-1).slice(0,100).filter(c => !have.has(c.key));
+  return { bug, a: analyse(bug, [...cands, ...latest]), n: cands.length };
 }
 const tally = (label, list) => { const c = { likely: 0, possible: 0, none: 0 }; for (const x of list) c[x.a.verdict]++; console.log(label, list.length, JSON.stringify(c)); };
 const reg = [], ctl = [];

@@ -139,3 +139,19 @@ test('project view groups repeat fixes and leaves one-off fixes out', () => {
   assert.deepEqual(r.components, [{ name: 'auth', count: 1 }]);
   assert.equal(r.repeats, 1);
 });
+
+test('recurrence chains all three password fixes into one group', () => {
+  const noise = Array.from({ length: 20 }, (_, i) => ({ key: `N-${i}`, summary: `Unrelated${String.fromCharCode(97 + i)} widget${String.fromCharCode(97 + i)} colour`, shipped: '2020-01-01', components: [] }));
+  const r = recurrence([
+    { key: 'C-1', summary: 'Password obfuscation for DCL audit log statements', shipped: '2021-07-26', components: ['Core'] },
+    { key: 'C-2', summary: 'PasswordObfuscator should not assume PASSWORD is the last item in the WITH clause', shipped: '2022-02-07', components: ['Core'] },
+    { key: 'C-3', summary: 'PasswordObfuscator fails to obfuscate certain passwords', shipped: '2026-08-07', components: ['Core'] },
+    ...noise
+  ]);
+  assert.deepEqual(r.groups[0].fixes.map((f) => f.key), ['C-1', 'C-2', 'C-3']);
+});
+
+test('recurrence ignores words that most tickets in the project share', () => {
+  const r = recurrence('alpha beta gamma delta epsilon zeta theta kappa'.split(' ').map((w, i) => ({ key: `T-${i}`, summary: `org.apache.cassandra.distributed ${w}`, shipped: '2024-01-01', components: [] })));
+  assert.equal(r.groups.length, 0);
+});
