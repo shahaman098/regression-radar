@@ -24,7 +24,8 @@ modules:
   rovo:agent:
     - key: regression-radar-agent
       name: Regression Radar
-      description: Checks whether a new Jira bug is a regression of something your team already fixed, and who fixed it.
+      description: Checks whether a new Jira bug is a regression of something your
+        team already fixed, and who fixed it.
       prompt: |
         You are Regression Radar, an assistant for software teams who want to stop fixing the same bug twice.
         When the user asks about an issue, call check-regression with its key, or with no key to use the issue the chat is open on.
@@ -57,7 +58,8 @@ modules:
           title: Issue key
           type: string
           required: false
-          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
+          description: The Jira issue key, for example SUP-12. Leave empty to use the
+            issue the chat is open on.
     - key: compare-earlier-fixes
       name: Compare earlier fixes
       function: rovo-candidates
@@ -70,7 +72,8 @@ modules:
           title: Issue key
           type: string
           required: false
-          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
+          description: The Jira issue key, for example SUP-12. Leave empty to use the
+            issue the chat is open on.
     - key: report-regression
       name: Report regression
       function: rovo-report
@@ -83,7 +86,8 @@ modules:
           title: Issue key
           type: string
           required: false
-          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
+          description: The Jira issue key, for example SUP-12. Leave empty to use the
+            issue the chat is open on.
   function:
     - key: resolver
       handler: index.handler
@@ -110,4 +114,4 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/bb4165e9-9424-40c2-9cd3-5bf4d59fc167
