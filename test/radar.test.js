@@ -141,7 +141,8 @@ test('project view groups repeat fixes and leaves one-off fixes out', () => {
 });
 
 test('recurrence chains all three password fixes into one group', () => {
-  const noise = Array.from({ length: 20 }, (_, i) => ({ key: `N-${i}`, summary: `Unrelated${String.fromCharCode(97 + i)} widget${String.fromCharCode(97 + i)} colour`, shipped: '2020-01-01', components: [] }));
+  // 100 bugs in all, like the demo project: how rare a word is depends on project size.
+  const noise = Array.from({ length: 97 }, (_, i) => ({ key: `N-${i}`, summary: `Zz${i.toString(36)}qx crash`, shipped: '2020-01-01', components: [] }));
   const r = recurrence([
     { key: 'C-1', summary: 'Password obfuscation for DCL audit log statements', shipped: '2021-07-26', components: ['Core'] },
     { key: 'C-2', summary: 'PasswordObfuscator should not assume PASSWORD is the last item in the WITH clause', shipped: '2022-02-07', components: ['Core'] },
