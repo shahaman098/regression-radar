@@ -1,0 +1,34 @@
+modules:
+  jira:issuePanel:
+    - key: triage-desk-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Triage Desk
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  trigger:
+    - key: triage-desk-on-create
+      function: on-create
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-create
+      handler: index.onIssueCreated
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
