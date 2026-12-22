@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keywords, similarity, rankFixes, verdict, analyse, buildJql, resolveIssueKey, adfComment, linkBody, recurrence, releaseCheck } from '../src/radar.js';
+import { keywords, similarity, rankFixes, verdict, analyse, buildJql, resolveIssueKey, adfComment, linkBody, recurrence, releaseCheck, withChosenFix } from '../src/radar.js';
 import { SAMPLE_BUGS, TRY_TITLE } from '../src/sample.js';
 
 const ana = { accountId: 'a1', displayName: 'Ana' };
@@ -163,4 +163,18 @@ test('the sample bugs give a likely match for the title the page suggests', () =
   const r = analyse({ key: 'S-9', summary: TRY_TITLE, components: [] }, fixes);
   assert.equal(r.verdict, 'likely');
   assert.ok(['S-1', 'S-2'].includes(r.original.key));
+});
+
+test('a fix Rovo picked by meaning is used only if it was among the compared bugs', () => {
+  const fix = { key: 'C-1', summary: 'Password obfuscation for audit log', versions: [{ name: '4.0.0' }], fixVersions: ['4.0.0'], components: [], assignee: { accountId: 'a', displayName: 'A' }, shipped: '2021-07-26' };
+  const base = { ...analyse({ key: 'C-9', summary: 'Credentials visible in clear text', affects: [{ name: '4.0.3' }] }, [fix]), candidates: [fix] };
+  const r = withChosenFix(base, 'C-1');
+  assert.equal(r.original.key, 'C-1');
+  assert.equal(r.release.status, 'returned');
+  const text = JSON.stringify(adfComment(r));
+  assert.match(text, /matched by meaning in Rovo/);
+  assert.doesNotMatch(text, /NaN|null%|shared words/);
+  assert.doesNotMatch(text, /mention/);
+  assert.match(JSON.stringify(adfComment({ ...r, notify: true })), /"mention"/);
+  assert.equal(withChosenFix(base, 'C-404').original, null);
 });

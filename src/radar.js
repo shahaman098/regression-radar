@@ -162,6 +162,7 @@ export function analyse(bug, fixes) {
   return {
     issueKey: bug.key,
     summary: bug.summary,
+    affects: bug.affects || [],
     verdict: v.level,
     headline: v.label,
     original: top,
@@ -173,6 +174,24 @@ export function analyse(bug, fixes) {
     history: matches.slice(0, 5),
     related: matches.length,
     searched: fixes.length
+  };
+}
+
+// Rovo can pick an earlier fix by meaning that word matching ranked lower or missed.
+// Only a bug from the same search is accepted, so an invented key changes nothing.
+export function withChosenFix(r, chosenKey) {
+  if (!chosenKey || (r.original && r.original.key === chosenKey)) return r;
+  const fix = (r.candidates || []).find((c) => c.key === chosenKey);
+  if (!fix) return { ...r, original: null, chosenMissing: true };
+  const release = releaseCheck(r.affects, fix);
+  return {
+    ...r,
+    original: { ...fix, score: null, sharedWords: [], sharedComponents: [] },
+    fixer: fix.assignee || null,
+    release,
+    verdict: 'possible',
+    headline: `${release.status === 'upgrade' ? 'Possibly already fixed by' : 'Possible regression of'} ${fix.key}`,
+    history: []
   };
 }
 
@@ -213,14 +232,15 @@ export function adfComment(r) {
   const versions = (o.fixVersions || []).join(', ');
   content.push(para([
     text('Regression Radar: ', bold),
-    text(`${r.headline} (${Math.round(o.score * 100)}% match). ${o.shipped ? `Its fix shipped on ${day(o.shipped)}` : `It was resolved on ${day(o.resolved)}`}${versions ? ` in ${versions}` : ''}.`)
+    text(`${r.headline} (${o.score === null ? 'matched by meaning in Rovo' : `${Math.round(o.score * 100)}% match`}). ${o.shipped ? `Its fix shipped on ${day(o.shipped)}` : `It was resolved on ${day(o.resolved)}`}${versions ? ` in ${versions}` : ''}.`)
   ]));
-  if (r.fixer && r.verdict === 'likely') {
+  // Automatic comments only ping someone on a likely match; a person who asks gets the ping.
+  if (r.fixer && (r.verdict === 'likely' || r.notify)) {
     content.push(para([text('Fixed last time by '), { type: 'mention', attrs: { id: r.fixer.accountId, text: `@${r.fixer.displayName}` } }, text('.')]));
   }
   const releaseLine = releaseText(r);
   if (releaseLine) content.push(para([text(releaseLine, bold)]));
-  content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
+  if (o.sharedWords.length) content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
   if (r.history.length > 1) {
     content.push(para([text(`Related earlier fixes in this area (${day(r.firstFixed)} to ${day(r.lastFixed)}): ${r.history.map((h) => `${h.key} ${Math.round(h.score * 100)}%`).join(', ')}.`)]));
   }

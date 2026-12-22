@@ -36,7 +36,7 @@ modules:
         own reading of the two reports and not a word match, and quote the parts that agree.
         Only use what the actions return: never invent issues, dates, releases or people. It is fine to answer that there is no earlier fix.
         Call report-regression only when the user asks you to link the issues, post the evidence or notify the original fixer,
-        then confirm exactly what was done.
+        and pass the earlier fix you named as earlierIssueKey. Then confirm exactly what the action says was done.
       conversationStarters:
         - Is this bug a regression?
         - Who fixed this last time?
@@ -88,6 +88,12 @@ modules:
           required: false
           description: The Jira issue key, for example SUP-12. Leave empty to use the
             issue the chat is open on.
+        earlierIssueKey:
+          title: Earlier fix
+          type: string
+          required: false
+          description: The key of the earlier fix to link. Pass it whenever you told the user
+            which earlier fix this is, above all when you matched it by meaning.
   function:
     - key: resolver
       handler: index.handler

@@ -7,7 +7,7 @@ function brief(r) {
   const fix = (m) => ({
     key: m.key,
     summary: m.summary,
-    match: `${Math.round(m.score * 100)}%`,
+    match: m.score === null ? 'chosen by meaning' : `${Math.round(m.score * 100)}%`,
     resolved: day(m.resolved),
     fixShipped: day(m.shipped),
     fixVersions: m.fixVersions,
@@ -54,6 +54,11 @@ export const rovoCandidates = (payload) =>
 
 export const rovoReport = (payload) =>
   run(payload, async (k) => {
-    const r = await reportIssue(k, { force: true, asUser: true });
-    return { ...brief(r), done: r.original ? `${k} is linked to ${r.original.key}, with the evidence in a comment.` : `Nothing was posted: no earlier fix matches ${k}.` };
+    const earlierKey = payload.earlierIssueKey ? resolveIssueKey({ issueKey: payload.earlierIssueKey }) : null;
+    if (payload.earlierIssueKey && !earlierKey) return { error: `${payload.earlierIssueKey} is not an issue key.` };
+    const before = await analyseIssue(k, { asUser: true });
+    if (before.reported) return { ...brief(before), done: `${k} already has a Regression Radar comment, so nothing was posted.` };
+    const r = await reportIssue(k, { force: true, asUser: true, earlierKey });
+    if (r.chosenMissing) return { error: `${earlierKey} is not one of the fixed bugs compared with ${k}, so nothing was posted.` };
+    return { ...brief(r), done: r.original ? `${k} is linked to ${r.original.key}, with the evidence in a comment${r.fixer ? ` that mentions ${r.fixer.displayName}` : '; nobody was mentioned because the earlier fix has no assignee'}.` : `Nothing was posted: no earlier fix matches ${k}.` };
   }, 'report on');

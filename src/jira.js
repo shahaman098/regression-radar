@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { analyse, buildJql, adfComment, linkBody, recurrence } from './radar';
+import { analyse, buildJql, adfComment, linkBody, recurrence, withChosenFix } from './radar';
 import { SAMPLE, SAMPLE_BUGS } from './sample';
 
 export const MARK = 'regression-radar';
@@ -118,8 +118,8 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
 // original fixer, and a "relates to" link to the earlier fix. Runs at most once per issue.
 // Automatic runs (force=false) only speak up for a bug with a likely match; a person
 // can still post a possible match from the panel or Rovo.
-export async function reportIssue(issueKey, { force = false, asUser = false } = {}) {
-  const r = await analyseIssue(issueKey, { asUser });
+export async function reportIssue(issueKey, { force = false, asUser = false, earlierKey = null } = {}) {
+  const r = withChosenFix(await analyseIssue(issueKey, { asUser }), earlierKey);
   if (r.isSample && !force) return r;
   if (r.reported || !r.original) return r;
   if (!force && (!r.isBug || r.verdict !== 'likely')) return r;
@@ -132,7 +132,7 @@ export async function reportIssue(issueKey, { force = false, asUser = false } = 
   await jira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(adfComment(r))
+    body: JSON.stringify(adfComment({ ...r, notify: force }))
   }, asUser);
   if (r.original) {
     try {
