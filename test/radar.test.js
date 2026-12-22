@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keywords, similarity, rankFixes, verdict, analyse, buildJql, resolveIssueKey, adfComment, linkBody } from '../src/radar.js';
+import { keywords, similarity, rankFixes, verdict, analyse, buildJql, resolveIssueKey, adfComment, linkBody, recurrence, releaseCheck } from '../src/radar.js';
 
 const ana = { accountId: 'a1', displayName: 'Ana' };
 const ben = { accountId: 'b2', displayName: 'Ben' };
@@ -105,4 +105,37 @@ test('only a likely match mentions the earlier fixer', () => {
   const r = analyse(bug, fixes);
   const possible = { ...r, verdict: 'possible', headline: 'Possible regression of APP-10' };
   assert.doesNotMatch(JSON.stringify(adfComment(possible).body), /"type":"mention"/);
+});
+
+const shipped = { versions: [{ name: '4.0.21', releaseDate: '2026-08-07' }, { name: '5.0.9', releaseDate: '2026-08-07' }] };
+test('release check: a version that contains the fix means it came back', () => {
+  assert.deepEqual(releaseCheck([{ name: '4.0.21' }], shipped), { status: 'returned', affected: '4.0.21' });
+  assert.equal(releaseCheck([{ name: '4.0.25' }], shipped).status, 'returned');
+  assert.equal(releaseCheck([{ name: '5.1.0' }], shipped).status, 'returned');
+});
+
+test('release check: an older version means upgrade, on the same branch when possible', () => {
+  assert.deepEqual(releaseCheck([{ name: '5.0.3' }], shipped), { status: 'upgrade', affected: '5.0.3', target: '5.0.9' });
+  assert.deepEqual(releaseCheck([{ name: '3.11.2' }], shipped), { status: 'upgrade', affected: '3.11.2', target: '4.0.21' });
+});
+
+test('release check says unknown rather than guess', () => {
+  assert.equal(releaseCheck([{ name: '4.1.2' }], shipped).status, 'unknown');
+  assert.equal(releaseCheck([], shipped).status, 'unknown');
+  assert.equal(releaseCheck([{ name: 'Sprint 9' }], shipped).status, 'unknown');
+});
+
+test('an already fixed bug is not called a regression', () => {
+  const r = analyse({ ...bug, affects: [{ name: '3.1' }] }, fixes.map((f) => ({ ...f, versions: f.fixVersions.map((name) => ({ name })) })));
+  assert.equal(r.release.status, 'upgrade');
+  assert.match(r.headline, /already fixed by APP-/);
+  assert.match(JSON.stringify(adfComment(r).body), /Upgrading to 3\.\d/);
+});
+
+test('project view groups repeat fixes and leaves one-off fixes out', () => {
+  const r = recurrence(fixes);
+  assert.equal(r.groups.length, 1);
+  assert.deepEqual(r.groups[0].fixes.map((f) => f.key), ['APP-10', 'APP-31']);
+  assert.deepEqual(r.components, [{ name: 'auth', count: 1 }]);
+  assert.equal(r.repeats, 1);
 });

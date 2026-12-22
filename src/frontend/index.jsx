@@ -25,9 +25,13 @@ const App = () => {
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center">
-        <Lozenge appearance={LOOK[data.verdict]} isBold>{data.verdict === 'none' ? 'No regression found' : `${data.verdict} regression`}</Lozenge>
-        <Text>Checked {data.searched} resolved issues in this project</Text>
+        <Lozenge appearance={LOOK[data.verdict]} isBold>{data.verdict === 'none' ? 'No earlier fix found' : data.release.status === 'upgrade' ? 'already fixed?' : `${data.verdict} regression`}</Lozenge>
+        <Text>Compared with {data.searched} fixed bugs in this project</Text>
       </Inline>
+
+      {data.releaseText ? (
+        <SectionMessage appearance={data.release.status === 'returned' ? 'warning' : 'information'}><Text>{data.releaseText}</Text></SectionMessage>
+      ) : null}
 
       {o ? (
         <Box>
@@ -48,7 +52,7 @@ const App = () => {
 
       {data.history.length > 1 ? (
         <Box>
-          <Heading size="small">{`This area keeps breaking: ${data.history.length} related fixes since ${String(data.firstFixed || '').slice(0, 4)}`}</Heading>
+          <Heading size="small">{`${data.history.length} related fixes since ${String(data.firstFixed || '').slice(0, 4)}`}</Heading>
           {data.history.map((h) => (
             <Text key={h.key}>
               {day(h.shipped || h.resolved)} <Link href={`/browse/${h.key}`}>{h.key}</Link> {h.assignee ? h.assignee.displayName : 'unassigned'} ({pct(h.score)})

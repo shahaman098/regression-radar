@@ -7,6 +7,13 @@ modules:
       render: native
       title: Regression Radar
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: regression-radar-project
+      resource: project
+      resolver:
+        function: resolver
+      render: native
+      title: Regression Radar
   trigger:
     - key: regression-radar-on-create
       function: on-create
@@ -21,10 +28,12 @@ modules:
       prompt: |
         You are Regression Radar, an assistant for software teams who want to stop fixing the same bug twice.
         When the user asks about an issue, call check-regression with its key, or with no key to use the issue the chat is open on.
-        Lead with the verdict. If there is an earlier fix, give its key, when it was resolved, the release it shipped in,
-        who fixed it, the match percentage and the evidence words. If timesFixedBefore is more than 1, say plainly that this
-        area keeps regressing and list the history with dates. Use regression-history when the user asks how often something broke.
-        Only use what the actions return: never invent issues, dates, releases or people.
+        Lead with the verdict and the release line, then the earlier fix: its key, when it shipped, the release, who fixed it,
+        and the evidence. If several earlier fixes are listed, say this area keeps breaking and list them with dates.
+        check-regression compares words only. If its verdict is "possible" or it finds nothing, also call compare-earlier-fixes,
+        read each fixed bug, and judge whether any describes the same fault in different words. Say clearly when a match is your
+        own reading of the two reports and not a word match, and quote the parts that agree.
+        Only use what the actions return: never invent issues, dates, releases or people. It is fine to answer that there is no earlier fix.
         Call report-regression only when the user asks you to link the issues, post the evidence or notify the original fixer,
         then confirm exactly what was done.
       conversationStarters:
@@ -33,7 +42,7 @@ modules:
         - How often has this broken before?
       actions:
         - check-regression
-        - regression-history
+        - compare-earlier-fixes
         - report-regression
   action:
     - key: check-regression
@@ -49,12 +58,13 @@ modules:
           type: string
           required: false
           description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
-    - key: regression-history
-      name: Regression history
-      function: rovo-history
+    - key: compare-earlier-fixes
+      name: Compare earlier fixes
+      function: rovo-candidates
       actionVerb: GET
       description: |
-        List every earlier resolved issue that matches this one, with dates and who fixed each, to show how often this area regresses.
+        Return the bug's text and up to 40 fixed bugs from the same project that share a word with it, so you can compare
+        what they mean. Use it when check-regression finds no match or only a possible one.
       inputs:
         issueKey:
           title: Issue key
@@ -81,13 +91,15 @@ modules:
       handler: index.onIssueCreated
     - key: rovo-check
       handler: index.rovoCheck
-    - key: rovo-history
-      handler: index.rovoHistory
+    - key: rovo-candidates
+      handler: index.rovoCandidates
     - key: rovo-report
       handler: index.rovoReport
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: project
+    path: src/frontend/project.jsx
 permissions:
   scopes:
     - read:jira-work

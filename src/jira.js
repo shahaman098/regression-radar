@@ -1,8 +1,9 @@
 import api, { route } from '@forge/api';
-import { analyse, buildJql, adfComment, linkBody } from './radar';
+import { analyse, buildJql, adfComment, linkBody, recurrence } from './radar';
 
 export const MARK = 'regression-radar';
 export const SUSPECT = 'regression-suspect';
+export const FIXED = 'already-fixed';
 
 function adfToText(node) {
   if (!node) return '';
@@ -28,14 +29,53 @@ const person = (u) => (u ? { accountId: u.accountId, displayName: u.displayName 
 const NOT_FIXED = /won.?t|duplicate|cannot reproduce|can.?t reproduce|not a bug|invalid|incomplete|declined|abandoned/i;
 const isBug = (type) => !type || /bug|defect/i.test(type.name || '');
 
+const FIX_FIELDS = 'summary,assignee,resolutiondate,fixVersions,components,issuetype,resolution';
+
+// Only real fixes count: bugs resolved as fixed, not stories, duplicates or "won't do".
+function toFixes(found) {
+  return ((found && found.issues) || [])
+    .filter((i) => isBug(i.fields.issuetype) && !(i.fields.resolution && NOT_FIXED.test(i.fields.resolution.name || '')))
+    .map((i) => {
+      const versions = (i.fields.fixVersions || []).map((v) => ({ name: v.name, releaseDate: v.releaseDate || null }));
+      return {
+        key: i.key,
+        summary: i.fields.summary || '',
+        resolved: i.fields.resolutiondate || null,
+        versions,
+        fixVersions: versions.map((v) => v.name),
+        shipped: versions.map((v) => v.releaseDate).filter(Boolean).sort()[0] || null,
+        components: (i.fields.components || []).map((c) => c.name),
+        assignee: person(i.fields.assignee)
+      };
+    });
+}
+
+// Project page: what this project keeps fixing, from its 300 most recently fixed bugs.
+export async function projectRadar(projectKey) {
+  const jql = `project = "${String(projectKey).replace(/[^A-Za-z0-9_]/g, '')}" AND statusCategory = Done ORDER BY resolutiondate DESC`;
+  const issues = [];
+  let token = null;
+  for (let page = 0; page < 3; page += 1) {
+    const url = token
+      ? route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=${FIX_FIELDS}&nextPageToken=${token}`
+      : route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=${FIX_FIELDS}`;
+    const found = await jira(url, undefined, true);
+    issues.push(...((found && found.issues) || []));
+    token = found && found.nextPageToken;
+    if (!token) break;
+  }
+  return { projectKey, ...recurrence(toFixes({ issues })) };
+}
+
 export async function analyseIssue(issueKey, { asUser = false } = {}) {
-  const issue = await jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,project,labels,components,issuetype`, undefined, asUser);
+  const issue = await jira(route`/rest/api/3/issue/${issueKey}?fields=summary,description,project,labels,components,issuetype,versions`, undefined, asUser);
   const f = issue.fields;
   const bug = {
     key: issue.key || issueKey,
     summary: f.summary || '',
     description: adfToText(f.description),
-    components: (f.components || []).map((c) => c.name)
+    components: (f.components || []).map((c) => c.name),
+    affects: (f.versions || []).map((v) => ({ name: v.name, releaseDate: v.releaseDate || null }))
   };
   const projectKey = f.project && f.project.key;
 
@@ -44,27 +84,14 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
   const jql = buildJql(projectKey, bug.key, `${bug.summary} ${bug.summary} ${bug.description}`);
   if (jql) {
     try {
-      const found = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=summary,assignee,resolutiondate,fixVersions,components,status,issuetype,resolution`, undefined, asUser);
-      // Only real fixes count: bugs resolved as fixed, not stories, duplicates or "won't do".
-      const fixed = (found && found.issues ? found.issues : []).filter(
-        (i) => isBug(i.fields.issuetype) && !(i.fields.resolution && NOT_FIXED.test(i.fields.resolution.name || ''))
-      );
-      fixes = fixed.map((i) => ({
-        key: i.key,
-        summary: i.fields.summary || '',
-        status: (i.fields.status && i.fields.status.name) || '',
-        resolved: i.fields.resolutiondate || null,
-        fixVersions: (i.fields.fixVersions || []).map((v) => v.name),
-        shipped: (i.fields.fixVersions || []).map((v) => v.releaseDate).filter(Boolean).sort()[0] || null,
-        components: (i.fields.components || []).map((c) => c.name),
-        assignee: person(i.fields.assignee)
-      }));
+      const found = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${100}&fields=${FIX_FIELDS}`, undefined, asUser);
+      fixes = toFixes(found);
     } catch (e) {
       searchError = e.message;
       console.error(`Regression Radar search failed: ${e.message}`);
     }
   }
-  return { ...analyse(bug, fixes), isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
+  return { ...analyse(bug, fixes), description: bug.description.slice(0, 1500), candidates: fixes, isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
 }
 
 // Writes the verdict back to Jira: labels, an evidence comment that @mentions the
@@ -73,9 +100,9 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
 // can still post a possible match from the panel or Rovo.
 export async function reportIssue(issueKey, { force = false, asUser = false } = {}) {
   const r = await analyseIssue(issueKey, { asUser });
-  if (r.reported && !force) return r;
+  if (r.reported || !r.original) return r;
   if (!force && (!r.isBug || r.verdict !== 'likely')) return r;
-  const labels = [MARK, ...(r.verdict === 'none' ? [] : [SUSPECT])];
+  const labels = [MARK, r.release.status === 'upgrade' ? FIXED : SUSPECT];
   await jira(route`/rest/api/3/issue/${issueKey}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

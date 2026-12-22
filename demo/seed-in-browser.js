@@ -46,8 +46,8 @@ async function seed(data) {
       description: adf(r.description),
       assignee: { accountId: me.accountId }
     };
-    if (r.component) fields.components = [{ name: r.component }];
-    if (r.fixVersion) fields.fixVersions = [{ name: r.fixVersion }];
+    if (r.components.length) fields.components = r.components.map((name) => ({ name }));
+    if (r.fixVersions.length) fields.fixVersions = r.fixVersions.map((name) => ({ name }));
     const issue = await call('POST', '/rest/api/3/issue', { fields });
     const { transitions } = await call('GET', `/rest/api/3/issue/${issue.key}/transitions`);
     const done = transitions.find((t) => t.to && t.to.statusCategory && t.to.statusCategory.key === 'done');

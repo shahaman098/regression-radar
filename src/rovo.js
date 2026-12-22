@@ -1,5 +1,5 @@
 import { analyseIssue, reportIssue } from './jira';
-import { resolveIssueKey } from './radar';
+import { releaseText, resolveIssueKey } from './radar';
 
 const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
 
@@ -18,6 +18,7 @@ function brief(r) {
     issue: r.issueKey,
     summary: r.summary,
     verdict: r.headline,
+    release: releaseText(r),
     earlierFix: r.original ? fix(r.original) : null,
     timesFixedBefore: r.timesFixedBefore,
     history: r.history.map(fix),
@@ -38,14 +39,21 @@ async function run(payload, fn, verb) {
 
 export const rovoCheck = (payload) => run(payload, async (k) => brief(await analyseIssue(k, { asUser: true })), 'check');
 
-export const rovoHistory = (payload) =>
+// Word matching misses a bug that was reported in different words. This hands Rovo the
+// fixed bugs from the same search so the agent can compare what they mean.
+export const rovoCandidates = (payload) =>
   run(payload, async (k) => {
-    const b = brief(await analyseIssue(k, { asUser: true }));
-    return { issue: b.issue, timesFixedBefore: b.timesFixedBefore, history: b.history, resolvedIssuesChecked: b.resolvedIssuesChecked };
-  }, 'look up history for');
+    const r = await analyseIssue(k, { asUser: true });
+    return {
+      issue: r.issueKey,
+      summary: r.summary,
+      description: r.description,
+      fixedBugs: r.candidates.slice(0, 40).map((c) => ({ key: c.key, summary: c.summary, shipped: day(c.shipped || c.resolved), fixVersions: c.fixVersions, components: c.components, fixedBy: c.assignee ? c.assignee.displayName : null }))
+    };
+  }, 'look up earlier fixes for');
 
 export const rovoReport = (payload) =>
   run(payload, async (k) => {
     const r = await reportIssue(k, { force: true, asUser: true });
-    return { ...brief(r), done: r.original ? `Linked ${k} to ${r.original.key}, posted the evidence and notified ${r.fixer ? r.fixer.displayName : 'the team'}.` : `Posted on ${k} that no earlier fix matches.` };
+    return { ...brief(r), done: r.original ? `${k} is linked to ${r.original.key}, with the evidence in a comment.` : `Nothing was posted: no earlier fix matches ${k}.` };
   }, 'report on');

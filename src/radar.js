@@ -101,10 +101,62 @@ export function verdict(matches) {
   return { level: 'possible', label: `Possible regression of ${top.key}` };
 }
 
+// Does the version the bug was reported on already contain the earlier fix?
+//   returned: yes, so the fix did not hold (a true regression)
+//   upgrade:  no, the reporter is on an older version and may only need to upgrade
+//   unknown:  versions are missing or cannot be compared
+function semver(name) {
+  const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(name || '').trim());
+  return m ? { branch: Number(m[1]) * 10000 + Number(m[2]), patch: Number(m[3] || 0) } : null;
+}
+
+function holdsFix(affected, fixVersions) {
+  if (fixVersions.some((v) => v.name === affected.name)) return true;
+  const a = semver(affected.name);
+  const fixed = fixVersions.map((v) => semver(v.name)).filter(Boolean);
+  if (a && fixed.length) {
+    const same = fixed.filter((v) => v.branch === a.branch);
+    if (same.length) return a.patch >= Math.min(...same.map((v) => v.patch));
+    if (a.branch > Math.max(...fixed.map((v) => v.branch))) return true;
+    if (a.branch < Math.min(...fixed.map((v) => v.branch))) return false;
+    return null;
+  }
+  const dates = fixVersions.map((v) => v.releaseDate).filter(Boolean).sort();
+  if (!a && affected.releaseDate && dates.length) return affected.releaseDate >= dates[0];
+  return null;
+}
+
+// On the reporter's own branch if there is a fix there, otherwise the lowest release that has it.
+function upgradeTarget(affected, fixVersions) {
+  const a = semver(affected.name);
+  const ranked = fixVersions.filter((v) => semver(v.name)).sort((x, y) => semver(x.name).branch - semver(y.name).branch || semver(x.name).patch - semver(y.name).patch);
+  const own = a && ranked.find((v) => semver(v.name).branch === a.branch);
+  return (own || ranked[0] || fixVersions[0]).name;
+}
+
+export function releaseCheck(affects = [], fix = null) {
+  const fixVersions = (fix && fix.versions) || [];
+  if (!affects.length || !fixVersions.length) return { status: 'unknown' };
+  const results = affects.map((v) => ({ v, holds: holdsFix(v, fixVersions) }));
+  const back = results.find((r) => r.holds === true);
+  if (back) return { status: 'returned', affected: back.v.name };
+  if (results.every((r) => r.holds === false)) return { status: 'upgrade', affected: results[0].v.name, target: upgradeTarget(results[0].v, fixVersions) };
+  return { status: 'unknown' };
+}
+
+export function releaseText(r) {
+  if (!r.original || !r.release) return null;
+  if (r.release.status === 'returned') return `Reported on ${r.release.affected}, which already contains that fix. The fix did not hold.`;
+  if (r.release.status === 'upgrade') return `Reported on ${r.release.affected}, which does not contain that fix. Upgrading to ${r.release.target} may be all that is needed.`;
+  return null;
+}
+
 export function analyse(bug, fixes) {
   const matches = rankFixes(bug, fixes);
   const v = verdict(matches);
   const top = matches[0] || null;
+  const release = releaseCheck(bug.affects, top);
+  if (top && release.status === 'upgrade') v.label = `${v.level === 'likely' ? 'Probably' : 'Possibly'} already fixed by ${top.key}`;
   const strong = matches.filter((m) => m.score >= LIKELY_SCORE);
   const dates = matches.slice(0, 5).map((m) => m.shipped || m.resolved).filter(Boolean).sort();
   return {
@@ -113,6 +165,7 @@ export function analyse(bug, fixes) {
     verdict: v.level,
     headline: v.label,
     original: top,
+    release,
     fixer: top && top.assignee ? top.assignee : null,
     timesFixedBefore: matches.filter((m) => m.score >= LIKELY_SCORE).length,
     firstFixed: dates[0] || null,
@@ -165,6 +218,8 @@ export function adfComment(r) {
   if (r.fixer && r.verdict === 'likely') {
     content.push(para([text('Fixed last time by '), { type: 'mention', attrs: { id: r.fixer.accountId, text: `@${r.fixer.displayName}` } }, text('.')]));
   }
+  const releaseLine = releaseText(r);
+  if (releaseLine) content.push(para([text(releaseLine, bold)]));
   content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
   if (r.history.length > 1) {
     content.push(para([text(`Related earlier fixes in this area (${day(r.firstFixed)} to ${day(r.lastFixed)}): ${r.history.map((h) => `${h.key} ${Math.round(h.score * 100)}%`).join(', ')}.`)]));
@@ -174,4 +229,40 @@ export function adfComment(r) {
 
 export function linkBody(newKey, originalKey) {
   return { type: { name: 'Relates' }, inwardIssue: { key: newKey }, outwardIssue: { key: originalKey } };
+}
+
+// Project view: groups fixed bugs that match each other, so a team can see what it
+// keeps fixing. Each fix joins the group of its strongest match, if that is "likely".
+export function recurrence(fixes) {
+  const idf = idfOf(fixes.map((f) => f.summary));
+  const when = (f) => String(f.shipped || f.resolved || '');
+  const ordered = [...fixes].sort((a, b) => when(a).localeCompare(when(b)));
+  const groups = [];
+  const groupOf = new Map();
+  ordered.forEach((f, i) => {
+    let best = null;
+    for (const e of ordered.slice(0, i)) {
+      const s = similarity(f.summary, e.summary, idf);
+      if (s.score >= LIKELY_SCORE && s.shared.length > 1 && (!best || s.score > best.score)) best = { e, ...s };
+    }
+    if (!best) return;
+    let g = groupOf.get(best.e.key);
+    if (!g) {
+      g = { fixes: [best.e], words: best.shared };
+      groups.push(g);
+      groupOf.set(best.e.key, g);
+    }
+    g.fixes.push(f);
+    groupOf.set(f.key, g);
+  });
+  const byComponent = new Map();
+  for (const g of groups) for (const f of g.fixes.slice(1)) for (const c of f.components && f.components.length ? f.components : ['No component']) byComponent.set(c, (byComponent.get(c) || 0) + 1);
+  return {
+    checked: fixes.length,
+    repeats: groups.reduce((n, g) => n + g.fixes.length - 1, 0),
+    groups: groups
+      .map((g) => ({ words: g.words.slice(0, 4), count: g.fixes.length, first: when(g.fixes[0]).slice(0, 10), last: when(g.fixes[g.fixes.length - 1]).slice(0, 10), fixes: g.fixes.map((f) => ({ key: f.key, summary: f.summary })) }))
+      .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)),
+    components: [...byComponent.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 8)
+  };
 }

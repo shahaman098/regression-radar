@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
-import { analyseIssue, reportIssue } from './jira';
+import { analyseIssue, projectRadar, reportIssue } from './jira';
+import { releaseText } from './radar';
 
 const resolver = new Resolver();
 
@@ -16,14 +17,23 @@ async function safe(fn) {
   }
 }
 
+// The panel does not need the raw candidate list.
+const forPanel = ({ candidates, description, ...r }) => ({ ...r, releaseText: releaseText(r) });
+
+resolver.define('project', (req) => {
+  const ext = req.context && req.context.extension;
+  const key = ext && ext.project && ext.project.key;
+  return key ? safe(() => projectRadar(key)) : { error: 'No project in context' };
+});
+
 resolver.define('analyse', (req) => {
   const key = issueKeyFrom(req);
-  return key ? safe(() => analyseIssue(key, { asUser: true })) : { error: 'No issue in context' };
+  return key ? safe(async () => forPanel(await analyseIssue(key, { asUser: true }))) : { error: 'No issue in context' };
 });
 
 resolver.define('report', (req) => {
   const key = issueKeyFrom(req);
-  return key ? safe(() => reportIssue(key, { force: true, asUser: true })) : { error: 'No issue in context' };
+  return key ? safe(async () => forPanel(await reportIssue(key, { force: true, asUser: true }))) : { error: 'No issue in context' };
 });
 
 export const handler = resolver.getDefinitions();
@@ -39,4 +49,4 @@ export async function onIssueCreated(event) {
   }
 }
 
-export { rovoCheck, rovoHistory, rovoReport } from './rovo';
+export { rovoCheck, rovoCandidates, rovoReport } from './rovo';

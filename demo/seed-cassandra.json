@@ -5,318 +5,1315 @@
  },
  "versions": [
   {
-   "name": "3.0.26",
-   "releaseDate": "2022-02-07"
-  },
-  {
-   "name": "3.11.12",
-   "releaseDate": "2022-02-07"
-  },
-  {
-   "name": "3.11.14",
-   "releaseDate": "2022-10-23"
-  },
-  {
-   "name": "3.11.15",
-   "releaseDate": "2023-05-05"
-  },
-  {
-   "name": "4.0-rc2",
-   "releaseDate": "2021-06-27"
-  },
-  {
    "name": "4.0.0",
    "releaseDate": "2021-07-26"
-  },
-  {
-   "name": "4.0.10",
-   "releaseDate": "2023-05-25"
-  },
-  {
-   "name": "4.0.14",
-   "releaseDate": "2024-09-20"
   },
   {
    "name": "4.0.2",
    "releaseDate": "2022-02-07"
   },
   {
+   "name": "4.1-alpha1",
+   "releaseDate": "2022-05-24"
+  },
+  {
+   "name": "5.0",
+   "releaseDate": "2024-09-05"
+  },
+  {
+   "name": "4.0.20",
+   "releaseDate": "2026-03-18"
+  },
+  {
+   "name": "4.1.11",
+   "releaseDate": "2026-03-18"
+  },
+  {
+   "name": "5.0.7",
+   "releaseDate": "2026-03-18"
+  },
+  {
+   "name": "6.0-alpha1",
+   "releaseDate": "2026-03-21"
+  },
+  {
+   "name": "5.0.8",
+   "releaseDate": "2026-04-16"
+  },
+  {
+   "name": "5.0.9",
+   "releaseDate": "2026-08-07"
+  },
+  {
+   "name": "4.1.12",
+   "releaseDate": "2026-08-07"
+  },
+  {
    "name": "4.0.21",
    "releaseDate": "2026-08-07"
   },
   {
-   "name": "4.0.5",
-   "releaseDate": "2022-07-18"
-  },
-  {
-   "name": "5.0.1",
-   "releaseDate": "2024-09-20"
+   "name": "6.0-alpha2",
+   "releaseDate": "2026-08-07"
   }
  ],
  "components": [
+  "Accord",
   "Build",
   "CI",
+  "CQL/Interpreter",
+  "CQL/Semantics",
   "Cluster/Gossip",
+  "Cluster/Membership",
   "Cluster/Schema",
-  "Consistency/Batch Log",
+  "Consistency/Coordination",
+  "Consistency/Hints",
   "Consistency/Repair",
   "Documentation",
+  "Documentation/Website",
+  "Feature/2i Index",
   "Feature/Authorization",
-  "Feature/Materialized Views",
+  "Feature/Compression",
+  "Feature/Guardrails",
+  "Feature/Lightweight Transactions",
   "Feature/SAI",
-  "Legacy/CQL",
+  "Feature/Vector Search",
+  "Feature/Virtual Tables",
   "Legacy/Core",
   "Legacy/Local Write-Read Paths",
-  "Local/Commit Log",
+  "Local/Compaction",
+  "Local/Compaction/UCS",
   "Local/Config",
+  "Local/Memtable",
   "Local/Other",
   "Local/SSTable",
-  "Observability/Metrics",
-  "Packaging",
+  "Local/Snapshots",
+  "Local/Startup and Shutdown",
+  "Messaging/Client",
+  "Observability/Logging",
   "Test/dtest/java",
   "Test/dtest/python",
+  "Test/fuzz",
+  "Test/simulator",
   "Test/unit",
   "Tool/auditlogging",
-  "Tool/bulk load",
-  "Tool/nodetool"
+  "Tool/nodetool",
+  "Tool/sstable",
+  "Transactional Cluster Metadata"
  ],
  "resolved": [
   {
    "apache": "CASSANDRA-16669",
    "summary": "Password obfuscation for DCL audit log statements",
    "description": "Imported from Apache Cassandra CASSANDRA-16669: https://issues.apache.org/jira/browse/CASSANDRA-16669",
-   "component": "Tool/auditlogging",
-   "fixVersion": "4.0.0"
+   "components": [
+    "Tool/auditlogging"
+   ],
+   "fixVersions": [
+    "4.0.0",
+    "4.1-alpha1"
+   ]
   },
   {
    "apache": "CASSANDRA-16801",
    "summary": "PasswordObfuscator should not assume PASSWORD is the last item in the WITH clause",
    "description": "Imported from Apache Cassandra CASSANDRA-16801: https://issues.apache.org/jira/browse/CASSANDRA-16801",
-   "component": "Tool/auditlogging",
-   "fixVersion": "4.0.2"
+   "components": [
+    "Tool/auditlogging"
+   ],
+   "fixVersions": [
+    "4.0.2",
+    "4.1-alpha1"
+   ]
   },
   {
    "apache": "CASSANDRA-21113",
    "summary": "PasswordObfuscator fails to obfuscate certain passwords",
    "description": "Imported from Apache Cassandra CASSANDRA-21113: https://issues.apache.org/jira/browse/CASSANDRA-21113",
-   "component": "Legacy/Core",
-   "fixVersion": "4.0.21"
+   "components": [
+    "Legacy/Core"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
   },
   {
-   "apache": "CASSANDRA-19787",
-   "summary": "Remove centos7 (and use vault mirror for ant-junit rpm download)",
-   "description": "Imported from Apache Cassandra CASSANDRA-19787: https://issues.apache.org/jira/browse/CASSANDRA-19787",
-   "component": "Packaging",
-   "fixVersion": "5.0.1"
+   "apache": "CASSANDRA-21055",
+   "summary": "When updating a multi cell collection element, if the update is rejected then the shared Row.Builder is not freed causing all future mutations to be rejected",
+   "description": "Imported from Apache Cassandra CASSANDRA-21055: https://issues.apache.org/jira/browse/CASSANDRA-21055",
+   "components": [
+    "Consistency/Coordination"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17132",
-   "summary": "Fix startup issue with internode_application_timeout_in_ms",
-   "description": "Imported from Apache Cassandra CASSANDRA-17132: https://issues.apache.org/jira/browse/CASSANDRA-17132",
-   "component": "Build",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21047",
+   "summary": "Compression dictionary might be closed when switching from ZstdDictionaryCompressor to another one and compacting aftewards",
+   "description": "Imported from Apache Cassandra CASSANDRA-21047: https://issues.apache.org/jira/browse/CASSANDRA-21047",
+   "components": [
+    "Feature/Compression"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-16839",
-   "summary": "Truncation snapshots unnecessarily created on node startup",
-   "description": "Imported from Apache Cassandra CASSANDRA-16839: https://issues.apache.org/jira/browse/CASSANDRA-16839",
-   "component": "Tool/nodetool",
-   "fixVersion": "3.0.26"
+   "apache": "CASSANDRA-21037",
+   "summary": "Backport fix to nodetool gcstats output",
+   "description": "Imported from Apache Cassandra CASSANDRA-21037: https://issues.apache.org/jira/browse/CASSANDRA-21037",
+   "components": [
+    "Tool/nodetool"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7"
+   ]
   },
   {
-   "apache": "CASSANDRA-17291",
-   "summary": "Test Failure: unit test compression: testTokenGenerator_single_rack_or_single_rf",
-   "description": "Imported from Apache Cassandra CASSANDRA-17291: https://issues.apache.org/jira/browse/CASSANDRA-17291",
-   "component": "Test/unit",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-21057",
+   "summary": "Disk usage guardrail cannot be disabled when failure threshold is reached",
+   "description": "Imported from Apache Cassandra CASSANDRA-21057: https://issues.apache.org/jira/browse/CASSANDRA-21057",
+   "components": [
+    "Feature/Guardrails"
+   ],
+   "fixVersions": [
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17629",
-   "summary": "Fix flaky dtest - upgrade.upgrade_tests.upgrade_through_versions_test.TestProtoV3Upgrade_AllVersions_EndsAt_3_11_X.test_rolling_upgrade",
-   "description": "Imported from Apache Cassandra CASSANDRA-17629: https://issues.apache.org/jira/browse/CASSANDRA-17629",
-   "component": "Cluster/Schema",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-20982",
+   "summary": "BytesType should only be compatible with simple scalar types",
+   "description": "Imported from Apache Cassandra CASSANDRA-20982: https://issues.apache.org/jira/browse/CASSANDRA-20982",
+   "components": [
+    "Cluster/Schema"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17275",
-   "summary": "FAQ page contains bullet list of div tags",
-   "description": "Imported from Apache Cassandra CASSANDRA-17275: https://issues.apache.org/jira/browse/CASSANDRA-17275",
-   "component": "Documentation",
-   "fixVersion": "3.11.14"
+   "apache": "CASSANDRA-21061",
+   "summary": "Accord: write rejections would be returned to users as server errors rather than INVALID and TxnReferenceOperation didn't handle all collections prperly",
+   "description": "Imported from Apache Cassandra CASSANDRA-21061: https://issues.apache.org/jira/browse/CASSANDRA-21061",
+   "components": [
+    "Accord"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-19400",
-   "summary": "IndexStatusManager needs to prioritize SUCCESS over UNKNOWN states to maximize availability",
-   "description": "Imported from Apache Cassandra CASSANDRA-19400: https://issues.apache.org/jira/browse/CASSANDRA-19400",
-   "component": "Feature/SAI",
-   "fixVersion": "5.0.1"
+   "apache": "CASSANDRA-20979",
+   "summary": "CQLSSTableWriter fails to serialize vector of date and time",
+   "description": "Imported from Apache Cassandra CASSANDRA-20979: https://issues.apache.org/jira/browse/CASSANDRA-20979",
+   "components": [],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17168",
-   "summary": "Don't block gossip when clearing snapshots for failing repairs",
-   "description": "Imported from Apache Cassandra CASSANDRA-17168: https://issues.apache.org/jira/browse/CASSANDRA-17168",
-   "component": "Consistency/Repair",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21035",
+   "summary": "Nodes with LEFT state do not get expired from gossip",
+   "description": "Imported from Apache Cassandra CASSANDRA-21035: https://issues.apache.org/jira/browse/CASSANDRA-21035",
+   "components": [
+    "Cluster/Gossip"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17609",
-   "summary": "Fix org.apache.cassandra.db.compaction.CompactionsCQLTest.testLCSThresholdParams-cdc (from org.apache.cassandra.db.compaction.CompactionsCQLTest-cdc)",
-   "description": "Imported from Apache Cassandra CASSANDRA-17609: https://issues.apache.org/jira/browse/CASSANDRA-17609",
-   "component": "CI",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-21052",
+   "summary": "Switch lz4-java to at.yawk.lz4 version due to CVE",
+   "description": "Imported from Apache Cassandra CASSANDRA-21052: https://issues.apache.org/jira/browse/CASSANDRA-21052",
+   "components": [
+    "Build"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-18448",
-   "summary": "Missing \"SSTable Count\" metric  when using nodetool with \"--format\" option",
-   "description": "Imported from Apache Cassandra CASSANDRA-18448: https://issues.apache.org/jira/browse/CASSANDRA-18448",
-   "component": "Tool/nodetool",
-   "fixVersion": "3.11.15"
+   "apache": "CASSANDRA-21074",
+   "summary": "Change the eager reference counting of the dictionary to lazy reference counting",
+   "description": "Imported from Apache Cassandra CASSANDRA-21074: https://issues.apache.org/jira/browse/CASSANDRA-21074",
+   "components": [
+    "Feature/Compression"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-16898",
-   "summary": "The clustering order logic in Materialized view creation changed in 4.0",
-   "description": "Imported from Apache Cassandra CASSANDRA-16898: https://issues.apache.org/jira/browse/CASSANDRA-16898",
-   "component": "Feature/Materialized Views",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21102",
+   "summary": "Fix off-by-one bug in exponential backoff for repair retry config",
+   "description": "Imported from Apache Cassandra CASSANDRA-21102: https://issues.apache.org/jira/browse/CASSANDRA-21102",
+   "components": [
+    "Legacy/Core"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17680",
-   "summary": "Fix flaky topology_test.py::TestTopology::test_simple_decommission",
-   "description": "Imported from Apache Cassandra CASSANDRA-17680: https://issues.apache.org/jira/browse/CASSANDRA-17680",
-   "component": "CI",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-21112",
+   "summary": "NPE when trying to use CAS on local system tables",
+   "description": "Imported from Apache Cassandra CASSANDRA-21112: https://issues.apache.org/jira/browse/CASSANDRA-21112",
+   "components": [
+    "Accord"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-19448",
-   "summary": "CommitlogArchiver only has granularity to seconds for restore_point_in_time",
-   "description": "Imported from Apache Cassandra CASSANDRA-19448: https://issues.apache.org/jira/browse/CASSANDRA-19448",
-   "component": "Local/Commit Log",
-   "fixVersion": "4.0.14"
+   "apache": "CASSANDRA-21087",
+   "summary": "Fix non-determinism of repair fuzz tests by passing randomizer to RetryStrategy",
+   "description": "Imported from Apache Cassandra CASSANDRA-21087: https://issues.apache.org/jira/browse/CASSANDRA-21087",
+   "components": [
+    "CI"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17117",
-   "summary": "CQLSSTableWriter backwards compatibility fix for Date fields",
-   "description": "Imported from Apache Cassandra CASSANDRA-17117: https://issues.apache.org/jira/browse/CASSANDRA-17117",
-   "component": "Local/SSTable",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21110",
+   "summary": "Broken Getting Started link in README.md",
+   "description": "Imported from Apache Cassandra CASSANDRA-21110: https://issues.apache.org/jira/browse/CASSANDRA-21110",
+   "components": [
+    "Documentation"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17131",
-   "summary": "Fix formatting in  cassandra.yaml",
-   "description": "Imported from Apache Cassandra CASSANDRA-17131: https://issues.apache.org/jira/browse/CASSANDRA-17131",
-   "component": "Build",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-20154",
+   "summary": "BETWEEN where token(Y) > token(Z) returns wrong answer",
+   "description": "Imported from Apache Cassandra CASSANDRA-20154: https://issues.apache.org/jira/browse/CASSANDRA-20154",
+   "components": [
+    "CQL/Semantics"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17049",
-   "summary": "Fix rare NPE caused by batchlog replay / node decomission races",
-   "description": "Imported from Apache Cassandra CASSANDRA-17049: https://issues.apache.org/jira/browse/CASSANDRA-17049",
-   "component": "Consistency/Batch Log",
-   "fixVersion": "3.0.26"
+   "apache": "CASSANDRA-21092",
+   "summary": "Automatically disable zero-copy streaming for legacy sstables",
+   "description": "Imported from Apache Cassandra CASSANDRA-21092: https://issues.apache.org/jira/browse/CASSANDRA-21092",
+   "components": [
+    "Tool/sstable"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17072",
-   "summary": "DebuggableThreadPoolExecutor does not propagate client warnings",
-   "description": "Imported from Apache Cassandra CASSANDRA-17072: https://issues.apache.org/jira/browse/CASSANDRA-17072",
-   "component": "Local/Other",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21115",
+   "summary": "Initial auto-repairs can be skipped by too soon check",
+   "description": "Imported from Apache Cassandra CASSANDRA-21115: https://issues.apache.org/jira/browse/CASSANDRA-21115",
+   "components": [
+    "Consistency/Repair"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17602",
-   "summary": "sstableloader not respecting conf-path flag",
-   "description": "Imported from Apache Cassandra CASSANDRA-17602: https://issues.apache.org/jira/browse/CASSANDRA-17602",
-   "component": "Tool/bulk load",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-21145",
+   "summary": "Fix CI regression in CompactionHistoryTest introduced by CASSANDRA-20081",
+   "description": "Imported from Apache Cassandra CASSANDRA-21145: https://issues.apache.org/jira/browse/CASSANDRA-21145",
+   "components": [
+    "CI",
+    "Tool/nodetool"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-17606",
-   "summary": "Fix dtest-upgrade.upgrade_tests.upgrade_through_versions_test.TestProtoV3Upgrade_AllVersions_RandomPartitioner_EndsAt_3_11_X_HEAD.test_rolling_upgrade_with_internode_ssl",
-   "description": "Imported from Apache Cassandra CASSANDRA-17606: https://issues.apache.org/jira/browse/CASSANDRA-17606",
-   "component": "CI",
-   "fixVersion": "4.0.5"
+   "apache": "CASSANDRA-19165",
+   "summary": "Test Failure: org.apache.cassandra.transport.CQLUserAuditTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-19165: https://issues.apache.org/jira/browse/CASSANDRA-19165",
+   "components": [
+    "CI"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
   },
   {
-   "apache": "CASSANDRA-16847",
-   "summary": "nodetool assassinate of a node that failed bootstrap may lead to IndexOutOfBoundsException",
-   "description": "Imported from Apache Cassandra CASSANDRA-16847: https://issues.apache.org/jira/browse/CASSANDRA-16847",
-   "component": "Cluster/Gossip",
-   "fixVersion": "3.11.12"
+   "apache": "CASSANDRA-21135",
+   "summary": "Test failure: org.apache.cassandra.distributed.test.jmx.JMXFeatureTest.testShutDownAndRestartInstances",
+   "description": "Imported from Apache Cassandra CASSANDRA-21135: https://issues.apache.org/jira/browse/CASSANDRA-21135",
+   "components": [
+    "Build"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21151",
+   "summary": "Test failure: CompactionHistorySystemTableUpgradeTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21151: https://issues.apache.org/jira/browse/CASSANDRA-21151",
+   "components": [
+    "Tool/nodetool"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-17401",
+   "summary": "Race condition in QueryProcessor causes just prepared statement not to be in the prepared statements cache",
+   "description": "Imported from Apache Cassandra CASSANDRA-17401: https://issues.apache.org/jira/browse/CASSANDRA-17401",
+   "components": [
+    "Messaging/Client"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21150",
+   "summary": "Test failure: org.apache.cassandra.io.sstable.VerifyTest.testVerifyCorruptRowCorrectDigest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21150: https://issues.apache.org/jira/browse/CASSANDRA-21150",
+   "components": [
+    "Local/SSTable"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21163",
+   "summary": "Test failure: org.apache.cassandra.db.compaction.simple.CompactionDeleteRowRangeTest#test2DeleteRangeWithOverlapingBoundAndSameTimestampCompaction",
+   "description": "Imported from Apache Cassandra CASSANDRA-21163: https://issues.apache.org/jira/browse/CASSANDRA-21163",
+   "components": [
+    "Local/Compaction"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20599",
+   "summary": "Test failure: org.apache.cassandra.io.sstable.indexsummary.IndexSummaryTest.testLargeIndexSummary",
+   "description": "Imported from Apache Cassandra CASSANDRA-20599: https://issues.apache.org/jira/browse/CASSANDRA-20599",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21132",
+   "summary": "Optionally force IndexStatusManager to use the optimized index status format",
+   "description": "Imported from Apache Cassandra CASSANDRA-21132: https://issues.apache.org/jira/browse/CASSANDRA-21132",
+   "components": [
+    "Feature/2i Index",
+    "Feature/SAI"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21166",
+   "summary": "Test failure: org.apache.cassandra.hints.HintServiceBytemanTest/HintsServiceTest for jdk21",
+   "description": "Imported from Apache Cassandra CASSANDRA-21166: https://issues.apache.org/jira/browse/CASSANDRA-21166",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21009",
+   "summary": "nodetool sjk mxdump ignores -q option",
+   "description": "Imported from Apache Cassandra CASSANDRA-21009: https://issues.apache.org/jira/browse/CASSANDRA-21009",
+   "components": [
+    "Tool/nodetool"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21182",
+   "summary": "Fix flaky DTest: largecolumn_test.TestLargeColumn",
+   "description": "Imported from Apache Cassandra CASSANDRA-21182: https://issues.apache.org/jira/browse/CASSANDRA-21182",
+   "components": [
+    "Test/dtest/python"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-19661",
+   "summary": "Dynamically skip sharding L0 when SAI Vector index present",
+   "description": "Imported from Apache Cassandra CASSANDRA-19661: https://issues.apache.org/jira/browse/CASSANDRA-19661",
+   "components": [
+    "Feature/SAI",
+    "Feature/Vector Search",
+    "Local/Startup and Shutdown"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21189",
+   "summary": "Fix flaky DTest: InProgressSequenceCoordinationTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21189: https://issues.apache.org/jira/browse/CASSANDRA-21189",
+   "components": [
+    "Test/dtest/java"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21176",
+   "summary": "Update maven shade plugin version",
+   "description": "Imported from Apache Cassandra CASSANDRA-21176: https://issues.apache.org/jira/browse/CASSANDRA-21176",
+   "components": [
+    "Build"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21188",
+   "summary": "Race between compaction and dictionary compression training. Status stuck at SAMPLING. ExportImportListCompressionDictionaryTest hangs",
+   "description": "Imported from Apache Cassandra CASSANDRA-21188: https://issues.apache.org/jira/browse/CASSANDRA-21188",
+   "components": [
+    "Feature/Compression"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21185",
+   "summary": "Fix flaky DTest: bootstrap_test_*",
+   "description": "Imported from Apache Cassandra CASSANDRA-21185: https://issues.apache.org/jira/browse/CASSANDRA-21185",
+   "components": [
+    "Test/dtest/python"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-19776",
+   "summary": "Spinning trying to capture readers",
+   "description": "Imported from Apache Cassandra CASSANDRA-19776: https://issues.apache.org/jira/browse/CASSANDRA-19776",
+   "components": [
+    "Legacy/Core"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20181",
+   "summary": "Instructions in pylib/README.asc for building Docker images to run cqlsh in are not up-to-date",
+   "description": "Imported from Apache Cassandra CASSANDRA-20181: https://issues.apache.org/jira/browse/CASSANDRA-20181",
+   "components": [
+    "CQL/Interpreter"
+   ],
+   "fixVersions": [
+    "4.0.20",
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21215",
+   "summary": "Fix ant generate-eclipse-files in 4.1+",
+   "description": "Imported from Apache Cassandra CASSANDRA-21215: https://issues.apache.org/jira/browse/CASSANDRA-21215",
+   "components": [
+    "Build"
+   ],
+   "fixVersions": [
+    "4.1.11",
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21065",
+   "summary": "ConcurrentModificationException during nodetool garbagecollect with UnifiedCompactionStrategy and only_purge_repaired_tombstones enabled",
+   "description": "Imported from Apache Cassandra CASSANDRA-21065: https://issues.apache.org/jira/browse/CASSANDRA-21065",
+   "components": [
+    "Local/Compaction/UCS"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21142",
+   "summary": "Consensus groups for range movements can omit future owners of merging ranges",
+   "description": "Imported from Apache Cassandra CASSANDRA-21142: https://issues.apache.org/jira/browse/CASSANDRA-21142",
+   "components": [
+    "Transactional Cluster Metadata"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21143",
+   "summary": "Potential gossip deadlock during decommission",
+   "description": "Imported from Apache Cassandra CASSANDRA-21143: https://issues.apache.org/jira/browse/CASSANDRA-21143",
+   "components": [
+    "Cluster/Gossip"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21213",
+   "summary": "Revert to making IdentityHashCode#applyAsInt() synchronized for JDK 21",
+   "description": "Imported from Apache Cassandra CASSANDRA-21213: https://issues.apache.org/jira/browse/CASSANDRA-21213",
+   "components": [
+    "Test/simulator"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21219",
+   "summary": "Disallow binding an identity to a superuser when the user is a regular user",
+   "description": "Imported from Apache Cassandra CASSANDRA-21219: https://issues.apache.org/jira/browse/CASSANDRA-21219",
+   "components": [
+    "CQL/Interpreter"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21144",
+   "summary": "writePlacementsAllSettled can perform poorly in large clusters with many ongoing range movements",
+   "description": "Imported from Apache Cassandra CASSANDRA-21144: https://issues.apache.org/jira/browse/CASSANDRA-21144",
+   "components": [
+    "Transactional Cluster Metadata"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20086",
+   "summary": "Use similarity score ordered iterators in SAI vector search; fix handling of updated vectors",
+   "description": "Imported from Apache Cassandra CASSANDRA-20086: https://issues.apache.org/jira/browse/CASSANDRA-20086",
+   "components": [
+    "Feature/Vector Search"
+   ],
+   "fixVersions": [
+    "5.0.7",
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21209",
+   "summary": "Rework ZSTD dictionary compression logic to create a trainer per training",
+   "description": "Imported from Apache Cassandra CASSANDRA-21209: https://issues.apache.org/jira/browse/CASSANDRA-21209",
+   "components": [
+    "Feature/Compression"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21173",
+   "summary": "Snapshots from tables without table-id embedded in their folder name are not loaded by SnapshotLoader",
+   "description": "Imported from Apache Cassandra CASSANDRA-21173: https://issues.apache.org/jira/browse/CASSANDRA-21173",
+   "components": [
+    "Local/Snapshots",
+    "Local/Startup and Shutdown"
+   ],
+   "fixVersions": [
+    "5.0.8"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21152",
+   "summary": "Test failure:  dtest.TestMaterializedViews.test_mv_with_default_ttl_with_flush",
+   "description": "Imported from Apache Cassandra CASSANDRA-21152: https://issues.apache.org/jira/browse/CASSANDRA-21152",
+   "components": [
+    "Local/Compaction"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-17375",
+   "summary": "generate in-tree doc/antora.yml",
+   "description": "Imported from Apache Cassandra CASSANDRA-17375: https://issues.apache.org/jira/browse/CASSANDRA-17375",
+   "components": [
+    "Documentation/Website"
+   ],
+   "fixVersions": [
+    "5.0.8",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21187",
+   "summary": "Make sure system.peers and peers_v2 match cluster metadata",
+   "description": "Imported from Apache Cassandra CASSANDRA-21187: https://issues.apache.org/jira/browse/CASSANDRA-21187",
+   "components": [
+    "Cluster/Membership"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21290",
+   "summary": "Implement atomic heartbeat file write",
+   "description": "Imported from Apache Cassandra CASSANDRA-21290: https://issues.apache.org/jira/browse/CASSANDRA-21290",
+   "components": [
+    "Legacy/Core"
+   ],
+   "fixVersions": [
+    "4.1.12",
+    "5.0.8",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21263",
+   "summary": "Fix intermittent QuickTheories exhaustion in WriteWarningsSnapshotTest property tests",
+   "description": "Imported from Apache Cassandra CASSANDRA-21263: https://issues.apache.org/jira/browse/CASSANDRA-21263",
+   "components": [
+    "Legacy/Local Write-Read Paths"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-18282",
+   "summary": "Exception for RTBoundValidator",
+   "description": "Imported from Apache Cassandra CASSANDRA-18282: https://issues.apache.org/jira/browse/CASSANDRA-18282",
+   "components": [
+    "Observability/Logging"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21255",
+   "summary": "Differentiate between legitimate cases where the first entry is the same as the last entry and empty bounds in SSTableCursorWriter#addIndexBlock()",
+   "description": "Imported from Apache Cassandra CASSANDRA-21255: https://issues.apache.org/jira/browse/CASSANDRA-21255",
+   "components": [
+    "Local/Compaction",
+    "Local/SSTable",
+    "Test/fuzz"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21329",
+   "summary": "Fix flaky CompactionTaskTest.testFullyExpiredSSTablesAreNotReleasedPrematurely",
+   "description": "Imported from Apache Cassandra CASSANDRA-21329: https://issues.apache.org/jira/browse/CASSANDRA-21329",
+   "components": [
+    "Build",
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21318",
+   "summary": "Test failure: org.apache.cassandra.distributed.test.QueriesTableTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21318: https://issues.apache.org/jira/browse/CASSANDRA-21318",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21046",
+   "summary": "Schema annotations escape validation on CREATE and ALTER DDL statements",
+   "description": "Imported from Apache Cassandra CASSANDRA-21046: https://issues.apache.org/jira/browse/CASSANDRA-21046",
+   "components": [
+    "Cluster/Schema"
+   ],
+   "fixVersions": [
+    "6.0-alpha1"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21332",
+   "summary": "Queries on Static SAI-indexed Columns May Resurrect Range Tombstoned Data During Replica Filtering Protection",
+   "description": "Imported from Apache Cassandra CASSANDRA-21332: https://issues.apache.org/jira/browse/CASSANDRA-21332",
+   "components": [
+    "Feature/SAI"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20588",
+   "summary": "Fix single token batch atomicity with Accord/non-Accord batches by using the batch log",
+   "description": "Imported from Apache Cassandra CASSANDRA-20588: https://issues.apache.org/jira/browse/CASSANDRA-20588",
+   "components": [
+    "Accord"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21348",
+   "summary": "system_views.settings fails for map settings with non-string keys",
+   "description": "Imported from Apache Cassandra CASSANDRA-21348: https://issues.apache.org/jira/browse/CASSANDRA-21348",
+   "components": [
+    "Feature/Virtual Tables"
+   ],
+   "fixVersions": [
+    "5.0.9"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21245",
+   "summary": "Uncompressed size is being used for compressed tables in maintenance operations",
+   "description": "Imported from Apache Cassandra CASSANDRA-21245: https://issues.apache.org/jira/browse/CASSANDRA-21245",
+   "components": [
+    "Feature/Guardrails",
+    "Local/Compaction",
+    "Local/SSTable"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21341",
+   "summary": "transfer_hints_on_decommission seems to be dead property in post-TCM",
+   "description": "Imported from Apache Cassandra CASSANDRA-21341: https://issues.apache.org/jira/browse/CASSANDRA-21341",
+   "components": [
+    "Consistency/Hints"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21391",
+   "summary": "Random Java OOM on lint step during ant checkstyle-test execution",
+   "description": "Imported from Apache Cassandra CASSANDRA-21391: https://issues.apache.org/jira/browse/CASSANDRA-21391",
+   "components": [
+    "Build"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21409",
+   "summary": "Make StartupChecks.withServiceLoaderTests more robust",
+   "description": "Imported from Apache Cassandra CASSANDRA-21409: https://issues.apache.org/jira/browse/CASSANDRA-21409",
+   "components": [
+    "Legacy/Core"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21396",
+   "summary": "ci_summary.html does not contain report data",
+   "description": "Imported from Apache Cassandra CASSANDRA-21396: https://issues.apache.org/jira/browse/CASSANDRA-21396",
+   "components": [
+    "Build",
+    "CI"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21216",
+   "summary": "ClassCastException thrown on read and write paths after schema modification",
+   "description": "Imported from Apache Cassandra CASSANDRA-21216: https://issues.apache.org/jira/browse/CASSANDRA-21216",
+   "components": [
+    "Legacy/Local Write-Read Paths"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21389",
+   "summary": "Harden snapshot names on server side",
+   "description": "Imported from Apache Cassandra CASSANDRA-21389: https://issues.apache.org/jira/browse/CASSANDRA-21389",
+   "components": [
+    "Local/Snapshots"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20436",
+   "summary": "ci-cassandra.a.o agent workspaces for Cassandra-5.0 (and above) not being cleaned",
+   "description": "Imported from Apache Cassandra CASSANDRA-20436: https://issues.apache.org/jira/browse/CASSANDRA-20436",
+   "components": [
+    "CI"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21327",
+   "summary": "Fix -latest.yml Paxos tests after we made Paxos v2 default in cassandra_latest.yaml in CASSANDRA-21316",
+   "description": "Imported from Apache Cassandra CASSANDRA-21327: https://issues.apache.org/jira/browse/CASSANDRA-21327",
+   "components": [
+    "Feature/Lightweight Transactions"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21428",
+   "summary": "Nodes can become stuck in DOWN if ECHO_REQ has timeout",
+   "description": "Imported from Apache Cassandra CASSANDRA-21428: https://issues.apache.org/jira/browse/CASSANDRA-21428",
+   "components": [
+    "Cluster/Gossip"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21236",
+   "summary": "Don\u2019t leave autocompaction disabled during bootstrap and replace",
+   "description": "Imported from Apache Cassandra CASSANDRA-21236: https://issues.apache.org/jira/browse/CASSANDRA-21236",
+   "components": [
+    "Local/Compaction"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21442",
+   "summary": "cqlshlib junit reports are not proper XML-formatted",
+   "description": "Imported from Apache Cassandra CASSANDRA-21442: https://issues.apache.org/jira/browse/CASSANDRA-21442",
+   "components": [
+    "Test/dtest/python"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21437",
+   "summary": "Fix RequestFailureReason serializer and nits in a few others",
+   "description": "Imported from Apache Cassandra CASSANDRA-21437: https://issues.apache.org/jira/browse/CASSANDRA-21437",
+   "components": [
+    "Consistency/Coordination"
+   ],
+   "fixVersions": [
+    "5.0"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21438",
+   "summary": "Fix ReadCommand serializedSize() using incorrect epoch",
+   "description": "Imported from Apache Cassandra CASSANDRA-21438: https://issues.apache.org/jira/browse/CASSANDRA-21438",
+   "components": [
+    "Consistency/Coordination"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21369",
+   "summary": "Consider first token of SSTable when calculating SSTable intersection in LeveledScanner",
+   "description": "Imported from Apache Cassandra CASSANDRA-21369: https://issues.apache.org/jira/browse/CASSANDRA-21369",
+   "components": [
+    "Local/SSTable"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21353",
+   "summary": "putShortVolatile is not volatile in InMemoryTrie",
+   "description": "Imported from Apache Cassandra CASSANDRA-21353: https://issues.apache.org/jira/browse/CASSANDRA-21353",
+   "components": [
+    "Local/Memtable"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21469",
+   "summary": "Fix negative memtable allocator ownership when an update is shadowed by an existing row deletion when a row has a clustering key",
+   "description": "Imported from Apache Cassandra CASSANDRA-21469: https://issues.apache.org/jira/browse/CASSANDRA-21469",
+   "components": [
+    "Local/Memtable"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20214",
+   "summary": "The short -p option for the copyData arg in the Import node tool command conflicts with the --port option",
+   "description": "Imported from Apache Cassandra CASSANDRA-20214: https://issues.apache.org/jira/browse/CASSANDRA-20214",
+   "components": [
+    "Tool/nodetool"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21468",
+   "summary": "Test failure: org.apache.cassandra.distributed.test.TimeoutAbortTest.timeoutTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21468: https://issues.apache.org/jira/browse/CASSANDRA-21468",
+   "components": [
+    "CI",
+    "Local/Other"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21441",
+   "summary": "TLS/SSL related tests are failing",
+   "description": "Imported from Apache Cassandra CASSANDRA-21441: https://issues.apache.org/jira/browse/CASSANDRA-21441",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21466",
+   "summary": "Test failure: cqlsh-test/test.test_unicode.TestCqlshUnicode",
+   "description": "Imported from Apache Cassandra CASSANDRA-21466: https://issues.apache.org/jira/browse/CASSANDRA-21466",
+   "components": [
+    "Test/dtest/python"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-18919",
+   "summary": "Test failure: org.apache.cassandra.io.sstable.VerifyTest.testMutateRepair-.jdk11",
+   "description": "Imported from Apache Cassandra CASSANDRA-18919: https://issues.apache.org/jira/browse/CASSANDRA-18919",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21262",
+   "summary": "Flaky CassandraRoleManagerTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21262: https://issues.apache.org/jira/browse/CASSANDRA-21262",
+   "components": [
+    "Feature/Authorization",
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21426",
+   "summary": "Auto-repair AssertionError in hasReplicaWithOngoingRepair when parallel_repair_count > 1 or more precisely:",
+   "description": "Imported from Apache Cassandra CASSANDRA-21426: https://issues.apache.org/jira/browse/CASSANDRA-21426",
+   "components": [
+    "Consistency/Repair"
+   ],
+   "fixVersions": [
+    "5.0.9"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21251",
+   "summary": "Transient mismatching partitioner error when querying legacy 2i index",
+   "description": "Imported from Apache Cassandra CASSANDRA-21251: https://issues.apache.org/jira/browse/CASSANDRA-21251",
+   "components": [
+    "Feature/2i Index",
+    "Transactional Cluster Metadata"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21261",
+   "summary": "Accord artefacts don't upload to nexus staging during release preparation",
+   "description": "Imported from Apache Cassandra CASSANDRA-21261: https://issues.apache.org/jira/browse/CASSANDRA-21261",
+   "components": [
+    "Accord",
+    "Build"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21384",
+   "summary": "Deadlock between GlobalLogFollower and GossipStage",
+   "description": "Imported from Apache Cassandra CASSANDRA-21384: https://issues.apache.org/jira/browse/CASSANDRA-21384",
+   "components": [
+    "Cluster/Gossip",
+    "Transactional Cluster Metadata"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21471",
+   "summary": "Test failure: org.apache.cassandra.distributed.test.QueriesTableTest",
+   "description": "Imported from Apache Cassandra CASSANDRA-21471: https://issues.apache.org/jira/browse/CASSANDRA-21471",
+   "components": [
+    "Local/Other"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-20091",
+   "summary": "Test Failure: CommitLogSegmentManagerCDCTest.testSegmentFlaggingWithNonblockingOnCreation",
+   "description": "Imported from Apache Cassandra CASSANDRA-20091: https://issues.apache.org/jira/browse/CASSANDRA-20091",
+   "components": [
+    "Test/unit"
+   ],
+   "fixVersions": [
+    "5.0.9"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21516",
+   "summary": "SAI Component Checksum Validation Should be Segment-Aware",
+   "description": "Imported from Apache Cassandra CASSANDRA-21516: https://issues.apache.org/jira/browse/CASSANDRA-21516",
+   "components": [
+    "Feature/SAI"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
   },
   {
    "apache": "CASSANDRA-21525",
    "summary": "Class Loading Improvements",
    "description": "Imported from Apache Cassandra CASSANDRA-21525: https://issues.apache.org/jira/browse/CASSANDRA-21525",
-   "component": "Local/Config",
-   "fixVersion": "4.0.21"
+   "components": [
+    "Local/Config"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
   },
   {
-   "apache": "CASSANDRA-16720",
-   "summary": "Fix  org.apache.cassandra.distributed.test.FqlReplayDDLExclusionTest.test",
-   "description": "Imported from Apache Cassandra CASSANDRA-16720: https://issues.apache.org/jira/browse/CASSANDRA-16720",
-   "component": "Test/dtest/java",
-   "fixVersion": "4.0-rc2"
-  },
-  {
-   "apache": "CASSANDRA-16944",
-   "summary": "Single partition reads can read more SSTables than required ",
-   "description": "Imported from Apache Cassandra CASSANDRA-16944: https://issues.apache.org/jira/browse/CASSANDRA-16944",
-   "component": "Legacy/Local Write-Read Paths",
-   "fixVersion": "3.0.26"
-  },
-  {
-   "apache": "CASSANDRA-17918",
-   "summary": "DESCRIBE output does not quote column names using reserved keywords",
-   "description": "Imported from Apache Cassandra CASSANDRA-17918: https://issues.apache.org/jira/browse/CASSANDRA-17918",
-   "component": "Legacy/CQL",
-   "fixVersion": "4.0.10"
-  },
-  {
-   "apache": "CASSANDRA-16954",
-   "summary": "Flaky tests due to teardown failure",
-   "description": "Imported from Apache Cassandra CASSANDRA-16954: https://issues.apache.org/jira/browse/CASSANDRA-16954",
-   "component": "Test/dtest/python",
-   "fixVersion": "3.0.26"
-  },
-  {
-   "apache": "CASSANDRA-15153",
-   "summary": "Ensure Caffeine cache does not return stale entries",
-   "description": "Imported from Apache Cassandra CASSANDRA-15153: https://issues.apache.org/jira/browse/CASSANDRA-15153",
-   "component": "Feature/Authorization",
-   "fixVersion": "4.0.2"
-  },
-  {
-   "apache": "CASSANDRA-16900",
-   "summary": "org.apache.cassandra.db.rows.ArrayCell#unsharedHeapSizeExcludingData includes data twice",
-   "description": "Imported from Apache Cassandra CASSANDRA-16900: https://issues.apache.org/jira/browse/CASSANDRA-16900",
-   "component": "Legacy/Local Write-Read Paths",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-20985",
+   "summary": "Fix broken link in README.asc",
+   "description": "Imported from Apache Cassandra CASSANDRA-20985: https://issues.apache.org/jira/browse/CASSANDRA-20985",
+   "components": [
+    "Documentation"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
   },
   {
    "apache": "CASSANDRA-20611",
-   "summary": "cassandra-env.sh file website page mentions unused cassandra.boot_without_jna ",
+   "summary": "cassandra-env.sh file website page mentions unused cassandra.boot_without_jna",
    "description": "Imported from Apache Cassandra CASSANDRA-20611: https://issues.apache.org/jira/browse/CASSANDRA-20611",
-   "component": "Documentation",
-   "fixVersion": "4.0.21"
+   "components": [
+    "Documentation"
+   ],
+   "fixVersions": [
+    "4.0.21",
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
   },
   {
-   "apache": "CASSANDRA-16803",
-   "summary": "jvm-dtest-upgrade failing MixedModeReadTest.mixedModeReadColumnSubsetDigestCheck, ClassNotFoundException: com.vdurmont.semver4j.Semver",
-   "description": "Imported from Apache Cassandra CASSANDRA-16803: https://issues.apache.org/jira/browse/CASSANDRA-16803",
-   "component": "Test/dtest/java",
-   "fixVersion": "3.0.26"
+   "apache": "CASSANDRA-20580",
+   "summary": "Accord transaction error message is incorrect",
+   "description": "Imported from Apache Cassandra CASSANDRA-20580: https://issues.apache.org/jira/browse/CASSANDRA-20580",
+   "components": [
+    "Documentation"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
   },
   {
-   "apache": "CASSANDRA-17052",
-   "summary": "Queries performed with NODE_LOCAL consistency level do not update request metrics",
-   "description": "Imported from Apache Cassandra CASSANDRA-17052: https://issues.apache.org/jira/browse/CASSANDRA-17052",
-   "component": "Observability/Metrics",
-   "fixVersion": "4.0.2"
+   "apache": "CASSANDRA-21508",
+   "summary": "Coordinator load-shedding returns OverloadedException without setting streamId, misrouting query responses",
+   "description": "Imported from Apache Cassandra CASSANDRA-21508: https://issues.apache.org/jira/browse/CASSANDRA-21508",
+   "components": [
+    "Messaging/Client"
+   ],
+   "fixVersions": [
+    "4.1.12",
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21510",
+   "summary": "DROP USER statement reject unreserved keywords as names, breaking existing users after any new CQL keyword is added",
+   "description": "Imported from Apache Cassandra CASSANDRA-21510: https://issues.apache.org/jira/browse/CASSANDRA-21510",
+   "components": [
+    "CQL/Interpreter"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21523",
+   "summary": "jenkins shouldn't retry on fail-fast exceptions",
+   "description": "Imported from Apache Cassandra CASSANDRA-21523: https://issues.apache.org/jira/browse/CASSANDRA-21523",
+   "components": [
+    "CI"
+   ],
+   "fixVersions": [
+    "5.0.9",
+    "6.0-alpha2"
+   ]
+  },
+  {
+   "apache": "CASSANDRA-21501",
+   "summary": "Flaky test: CMSShutdownTest#shutdownCMSCoincidingWithUnsuccessfulCommit throws under load",
+   "description": "Imported from Apache Cassandra CASSANDRA-21501: https://issues.apache.org/jira/browse/CASSANDRA-21501",
+   "components": [
+    "Transactional Cluster Metadata"
+   ],
+   "fixVersions": [
+    "6.0-alpha2"
+   ]
   }
  ],
  "demoBug": {
   "apache": "CASSANDRA-21559",
   "summary": "Regression in PasswordObfuscator for dollar-quoted passwords",
   "description": "Dollar-quoted passwords are not obfuscated in the audit log.\n\nCREATE ROLE r WITH PASSWORD = $$secr'et$$;",
-  "component": "Legacy/Core"
+  "components": [
+   "Legacy/Core"
+  ],
+  "affectedVersion": "4.0.21"
  }
 }
