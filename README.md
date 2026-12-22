@@ -1,35 +1,30 @@
-# Triage Desk (Codegeist 2026)
+# Regression Radar
 
-A Forge app for Jira that triages every new issue using the context already in your project.
+**Catch the bug you already fixed, before you fix it twice.**
 
-## What it does
+Regression Radar is a Forge app for Jira. When a new bug is filed, it checks the project's resolved issues for an earlier fix of the same problem. It tells the team:
 
-- **Issue panel:** opens on any Jira issue and shows a suggested priority, type and area, likely duplicates from the same project, and a suggested owner (the person who handled the most similar issues). Every suggestion comes with the words that triggered it, so the team can see why.
-- **One click to apply:** adds `triage-<type>` and `area-<area>` labels and posts a plain-English triage comment.
-- **Automatic on create:** a product trigger (`avi:jira:created:issue`) runs the same triage the moment an issue is filed, so nobody has to open it first.
+- whether the new bug is a likely regression, and of which issue
+- when that fix shipped and in which release
+- who fixed it last time (they are @mentioned, so they get the context)
+- how often this area has broken before
 
-## How it works
+Every verdict shows its evidence: the shared words and components. No data leaves Atlassian: all logic runs in Forge functions against the Jira REST API.
 
-| File | Role |
-|---|---|
-| `manifest.yml` | `jira:issuePanel` (UI Kit), `trigger` on issue created, scopes `read:jira-work` and `write:jira-work` |
-| `src/triage.js` | Pure, explainable classifier, duplicate ranking (keyword overlap) and owner suggestion; no Forge imports |
-| `src/jira.js` | Reads the issue, searches the project with JQL, writes labels and an ADF comment via `api.asApp().requestJira` |
-| `src/index.js` | Resolver for the panel and the trigger handler |
-| `src/frontend/index.jsx` | UI Kit panel |
-
-All data stays inside Atlassian: the app makes no calls outside Jira.
+## Surfaces
+- **Issue-created trigger** (`avi:jira:created:issue`): checks every new issue. If there is a match, it adds `regression-radar` and `regression-suspect` labels, posts an evidence comment that mentions the original fixer, and links the two issues.
+- **Issue panel** (UI Kit): the verdict, the earlier fix, the recurrence history, and a button to link and notify.
+- **Rovo agent** with three actions: `check-regression` (GET), `regression-history` (GET) and `report-regression` (UPDATE, only when asked). Try "Is this bug a regression?" or "Who fixed this last time?".
 
 ## Run it
-
 ```bash
 npm install
-npm test            # 9 unit tests for the triage logic
-forge register      # first time only, sets app.id
+npm test          # 10 unit tests on the matching logic
+forge register    # replaces the placeholder app id
 forge deploy
-forge install       # pick Jira and your site
+forge install     # choose Jira and your site
 ```
 
-## Author
-
-Aman Kumar Sah (`shahaman098`), Brunel University London. MIT licence.
+## Limits
+- Matching is keyword and component based, not semantic, so a reworded bug can be missed. The evidence is always shown so a person can judge.
+- Writes (labels, comment, link) run as the app.

@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import { analyseIssue, applyTriage } from './jira';
+import { analyseIssue, reportIssue } from './jira';
 
 const resolver = new Resolver();
 
@@ -8,37 +8,35 @@ function issueKeyFrom(req) {
   return ext && ext.issue && ext.issue.key;
 }
 
-resolver.define('analyse', async (req) => {
-  const key = issueKeyFrom(req);
-  if (!key) return { error: 'No issue in context' };
+async function safe(fn) {
   try {
-    return await analyseIssue(key);
+    return await fn();
   } catch (e) {
     return { error: e.message };
   }
+}
+
+resolver.define('analyse', (req) => {
+  const key = issueKeyFrom(req);
+  return key ? safe(() => analyseIssue(key)) : { error: 'No issue in context' };
 });
 
-resolver.define('apply', async (req) => {
+resolver.define('report', (req) => {
   const key = issueKeyFrom(req);
-  if (!key) return { error: 'No issue in context' };
-  try {
-    return await applyTriage(key);
-  } catch (e) {
-    return { error: e.message };
-  }
+  return key ? safe(() => reportIssue(key, { force: true })) : { error: 'No issue in context' };
 });
 
 export const handler = resolver.getDefinitions();
 
-// Product trigger: triage every new issue automatically.
+// Product trigger: check every new issue against the project's earlier fixes.
 export async function onIssueCreated(event) {
   const key = event && event.issue && (event.issue.key || event.issue.id);
   if (!key) return;
   try {
-    await applyTriage(key);
+    await reportIssue(key);
   } catch (e) {
-    console.error(`Triage Desk failed for ${key}: ${e.message}`);
+    console.error(`Regression Radar failed for ${key}: ${e.message}`);
   }
 }
 
-export { rovoAnalyse, rovoApply } from './rovo';
+export { rovoCheck, rovoHistory, rovoReport } from './rovo';

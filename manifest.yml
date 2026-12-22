@@ -1,57 +1,73 @@
 modules:
   jira:issuePanel:
-    - key: triage-desk-panel
+    - key: regression-radar-panel
       resource: main
       resolver:
         function: resolver
       render: native
-      title: Triage Desk
+      title: Regression Radar
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   trigger:
-    - key: triage-desk-on-create
+    - key: regression-radar-on-create
       function: on-create
       events:
         - avi:jira:created:issue
       filter:
         ignoreSelf: true
   rovo:agent:
-    - key: triage-desk-agent
-      name: Triage Desk
-      description: Triages Jira issues using your project's own history, finds likely duplicates and suggests an owner.
+    - key: regression-radar-agent
+      name: Regression Radar
+      description: Checks whether a new Jira bug is a regression of something your team already fixed, and who fixed it.
       prompt: |
-        You are Triage Desk, a Jira triage assistant for software teams.
-        When the user asks about an issue, call the analyse-issue action with its key (or the issue the chat is open on).
-        Report the suggested priority, type and area, any possible duplicates with their match percentage and status,
-        and the suggested owner. Always give the "reasons" so the team can see why. Never invent issues or people:
-        only use what the action returns. If there are duplicates, recommend linking or closing rather than working twice.
-        Only call apply-triage when the user clearly asks to apply labels or post the triage comment, and confirm what was done.
+        You are Regression Radar, an assistant for software teams who want to stop fixing the same bug twice.
+        When the user asks about an issue, call check-regression with its key, or with no key to use the issue the chat is open on.
+        Lead with the verdict. If there is an earlier fix, give its key, when it was resolved, the release it shipped in,
+        who fixed it, the match percentage and the evidence words. If timesFixedBefore is more than 1, say plainly that this
+        area keeps regressing and list the history with dates. Use regression-history when the user asks how often something broke.
+        Only use what the actions return: never invent issues, dates, releases or people.
+        Call report-regression only when the user asks you to link the issues, post the evidence or notify the original fixer,
+        then confirm exactly what was done.
       conversationStarters:
-        - Triage this issue
-        - Is this a duplicate of something we already have?
-        - Who should own this issue?
+        - Is this bug a regression?
+        - Who fixed this last time?
+        - How often has this broken before?
       actions:
-        - analyse-issue
-        - apply-triage
+        - check-regression
+        - regression-history
+        - report-regression
   action:
-    - key: analyse-issue
-      name: Analyse issue
-      function: rovo-analyse
+    - key: check-regression
+      name: Check for regression
+      function: rovo-check
       actionVerb: GET
       description: |
-        Read a Jira issue, classify its priority, type and area, search the same project for likely duplicates,
-        and suggest an owner based on who handled similar issues. Returns reasons for every suggestion.
+        Compare a Jira issue with the resolved issues in the same project and say whether it looks like a regression of an
+        earlier fix. Returns the earlier fix, its resolution date, fix versions, who fixed it, match score and evidence.
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: false
           description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
-    - key: apply-triage
-      name: Apply triage
-      function: rovo-apply
+    - key: regression-history
+      name: Regression history
+      function: rovo-history
+      actionVerb: GET
+      description: |
+        List every earlier resolved issue that matches this one, with dates and who fixed each, to show how often this area regresses.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira issue key, for example SUP-12. Leave empty to use the issue the chat is open on.
+    - key: report-regression
+      name: Report regression
+      function: rovo-report
       actionVerb: UPDATE
       description: |
-        Add triage labels to a Jira issue and post a triage summary comment. Use only when the user asks to apply triage.
+        Link the issue to the earlier fix, add regression labels and post an evidence comment that mentions the original fixer.
+        Use only when the user asks for it.
       inputs:
         issueKey:
           title: Issue key
@@ -63,10 +79,12 @@ modules:
       handler: index.handler
     - key: on-create
       handler: index.onIssueCreated
-    - key: rovo-analyse
-      handler: index.rovoAnalyse
-    - key: rovo-apply
-      handler: index.rovoApply
+    - key: rovo-check
+      handler: index.rovoCheck
+    - key: rovo-history
+      handler: index.rovoHistory
+    - key: rovo-report
+      handler: index.rovoReport
 resources:
   - key: main
     path: src/frontend/index.jsx
@@ -74,6 +92,7 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - read:jira-user
 app:
   runtime:
     name: nodejs24.x

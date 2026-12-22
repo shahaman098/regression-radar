@@ -1,38 +1,50 @@
-import { analyseIssue, applyTriage } from './jira';
-import { resolveIssueKey } from './triage';
+import { analyseIssue, reportIssue } from './jira';
+import { resolveIssueKey } from './radar';
 
-function summarise(r) {
+const day = (iso) => (iso ? String(iso).slice(0, 10) : null);
+
+function brief(r) {
+  const fix = (m) => ({
+    key: m.key,
+    summary: m.summary,
+    match: `${Math.round(m.score * 100)}%`,
+    resolved: day(m.resolved),
+    fixVersions: m.fixVersions,
+    fixedBy: m.assignee ? m.assignee.displayName : null,
+    evidence: { sharedWords: m.sharedWords, sharedComponents: m.sharedComponents }
+  });
   return {
     issue: r.issueKey,
     summary: r.summary,
-    suggestedPriority: r.priority,
-    type: r.type,
-    area: r.area,
-    labels: r.labels,
-    possibleDuplicates: r.duplicates.map((d) => ({ key: d.key, summary: d.summary, status: d.status, match: `${Math.round(d.score * 100)}%` })),
-    suggestedOwner: r.owner ? `${r.owner.displayName} (handled ${r.owner.count} similar)` : null,
-    reasons: r.reasons,
-    alreadyTriaged: r.applied
+    verdict: r.headline,
+    earlierFix: r.original ? fix(r.original) : null,
+    timesFixedBefore: r.timesFixedBefore,
+    history: r.history.map(fix),
+    resolvedIssuesChecked: r.searched,
+    alreadyReported: r.reported
   };
 }
 
-export async function rovoAnalyse(payload) {
+async function run(payload, fn, verb) {
   const key = resolveIssueKey(payload);
-  if (!key) return { error: 'Tell me which issue, for example SUP-12, or open this chat on an issue.' };
+  if (!key) return { error: `Tell me which issue to ${verb}, for example SUP-12, or open this chat on an issue.` };
   try {
-    return summarise(await analyseIssue(key));
+    return await fn(key);
   } catch (e) {
-    return { error: `Could not read ${key}: ${e.message}` };
+    return { error: `Could not ${verb} ${key}: ${e.message}` };
   }
 }
 
-export async function rovoApply(payload) {
-  const key = resolveIssueKey(payload);
-  if (!key) return { error: 'Tell me which issue to triage, for example SUP-12.' };
-  try {
-    const r = await applyTriage(key);
-    return { ...summarise(r), done: `Added ${r.labels.join(', ')} and posted a triage comment on ${key}.` };
-  } catch (e) {
-    return { error: `Could not update ${key}: ${e.message}` };
-  }
-}
+export const rovoCheck = (payload) => run(payload, async (k) => brief(await analyseIssue(k)), 'check');
+
+export const rovoHistory = (payload) =>
+  run(payload, async (k) => {
+    const b = brief(await analyseIssue(k));
+    return { issue: b.issue, timesFixedBefore: b.timesFixedBefore, history: b.history, resolvedIssuesChecked: b.resolvedIssuesChecked };
+  }, 'look up history for');
+
+export const rovoReport = (payload) =>
+  run(payload, async (k) => {
+    const r = await reportIssue(k, { force: true });
+    return { ...brief(r), done: r.original ? `Linked ${k} to ${r.original.key}, posted the evidence and notified ${r.fixer ? r.fixer.displayName : 'the team'}.` : `Posted on ${k} that no earlier fix matches.` };
+  }, 'report on');

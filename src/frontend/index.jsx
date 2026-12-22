@@ -2,62 +2,70 @@ import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Button, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Text, Link } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
-const PRIORITY_LOOK = { Highest: 'removed', High: 'moved', Medium: 'inprogress', Low: 'default', Lowest: 'default' };
+const LOOK = { likely: 'removed', possible: 'moved', none: 'success' };
+const pct = (s) => `${Math.round(s * 100)}%`;
+const day = (iso) => (iso ? String(iso).slice(0, 10) : 'unknown date');
 
 const App = () => {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = async () => setData(await invoke('analyse'));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { invoke('analyse').then(setData); }, []);
 
-  const apply = async () => {
+  const report = async () => {
     setBusy(true);
-    setData(await invoke('apply'));
+    setData(await invoke('report'));
     setBusy(false);
   };
 
-  if (!data) return <Spinner label="Reading this issue and searching the project" />;
+  if (!data) return <Spinner label="Checking this bug against earlier fixes" />;
   if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
 
+  const o = data.original;
   return (
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center">
-        <Lozenge appearance={PRIORITY_LOOK[data.priority]} isBold>{data.priority}</Lozenge>
-        <Lozenge appearance="new">{data.type}</Lozenge>
-        <Lozenge appearance="default">{data.area}</Lozenge>
+        <Lozenge appearance={LOOK[data.verdict]} isBold>{data.verdict === 'none' ? 'No regression found' : `${data.verdict} regression`}</Lozenge>
+        <Text>Checked {data.searched} resolved issues in this project</Text>
       </Inline>
 
-      <Box>
-        <Heading size="small">Possible duplicates</Heading>
-        {data.duplicates.length ? (
-          data.duplicates.map((d) => (
-            <Text key={d.key}>
-              <Link href={`/browse/${d.key}`}>{d.key}</Link> {d.summary} ({Math.round(d.score * 100)}% match, {d.status})
-            </Text>
-          ))
-        ) : (
-          <Text>None found among {data.searched} related issues in this project.</Text>
-        )}
-      </Box>
-
-      <Box>
-        <Heading size="small">Suggested owner</Heading>
-        <Text>{data.owner ? `${data.owner.displayName}, who handled ${data.owner.count} similar issue(s)` : 'No one has handled similar issues yet.'}</Text>
-      </Box>
-
-      <Box>
-        <Heading size="small">Why</Heading>
-        {data.reasons.length ? data.reasons.map((r) => <Text key={r}>{r}</Text>) : <Text>No strong signals, so defaults were used.</Text>}
-      </Box>
-
-      {data.applied ? (
-        <SectionMessage appearance="success"><Text>Triage labels and a summary comment are on this issue.</Text></SectionMessage>
+      {o ? (
+        <Box>
+          <Heading size="small">Fixed before</Heading>
+          <Text>
+            <Link href={`/browse/${o.key}`}>{o.key}</Link> {o.summary}
+          </Text>
+          <Text>
+            {pct(o.score)} match. Resolved {day(o.resolved)}{o.fixVersions.length ? ` in ${o.fixVersions.join(', ')}` : ''}{o.assignee ? ` by ${o.assignee.displayName}` : ''}.
+          </Text>
+          <Text>
+            Evidence: shared words {o.sharedWords.join(', ')}{o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.
+          </Text>
+        </Box>
       ) : (
-        <Button appearance="primary" onClick={apply} isDisabled={busy}>
-          {busy ? 'Applying' : 'Apply labels and post triage comment'}
-        </Button>
+        <Text>No earlier fix in this project looks like this bug.</Text>
       )}
+
+      {data.timesFixedBefore > 1 ? (
+        <Box>
+          <Heading size="small">{`This keeps coming back: fixed ${data.timesFixedBefore} times`}</Heading>
+          {data.history.map((h) => (
+            <Text key={h.key}>
+              {day(h.resolved)} <Link href={`/browse/${h.key}`}>{h.key}</Link> {h.assignee ? h.assignee.displayName : 'unassigned'} ({pct(h.score)})
+            </Text>
+          ))}
+        </Box>
+      ) : null}
+
+      {data.searchError ? <SectionMessage appearance="warning"><Text>Search of earlier fixes failed: {data.searchError}</Text></SectionMessage> : null}
+
+      {data.reported ? (
+        <SectionMessage appearance="success"><Text>The verdict, evidence and a link to the earlier fix are on this issue.</Text></SectionMessage>
+      ) : o ? (
+        <Button appearance="primary" onClick={report} isDisabled={busy}>
+          {busy ? 'Posting' : 'Link the earlier fix and notify who fixed it'}
+        </Button>
+      ) : null}
     </Stack>
   );
 };
