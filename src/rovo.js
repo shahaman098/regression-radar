@@ -9,6 +9,7 @@ function brief(r) {
     summary: m.summary,
     match: `${Math.round(m.score * 100)}%`,
     resolved: day(m.resolved),
+    fixShipped: day(m.shipped),
     fixVersions: m.fixVersions,
     fixedBy: m.assignee ? m.assignee.displayName : null,
     evidence: { sharedWords: m.sharedWords, sharedComponents: m.sharedComponents }

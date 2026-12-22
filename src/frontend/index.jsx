@@ -36,7 +36,7 @@ const App = () => {
             <Link href={`/browse/${o.key}`}>{o.key}</Link> {o.summary}
           </Text>
           <Text>
-            {pct(o.score)} match. Resolved {day(o.resolved)}{o.fixVersions.length ? ` in ${o.fixVersions.join(', ')}` : ''}{o.assignee ? ` by ${o.assignee.displayName}` : ''}.
+            {pct(o.score)} match. {o.shipped ? `Fix shipped ${day(o.shipped)}` : `Resolved ${day(o.resolved)}`}{o.fixVersions.length ? ` in ${o.fixVersions.join(', ')}` : ''}{o.assignee ? ` by ${o.assignee.displayName}` : ''}.
           </Text>
           <Text>
             Evidence: shared words {o.sharedWords.join(', ')}{o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.
@@ -46,12 +46,12 @@ const App = () => {
         <Text>No earlier fix in this project looks like this bug.</Text>
       )}
 
-      {data.timesFixedBefore > 1 ? (
+      {data.history.length > 1 ? (
         <Box>
-          <Heading size="small">{`This keeps coming back: fixed ${data.timesFixedBefore} times`}</Heading>
+          <Heading size="small">{`This area keeps breaking: ${data.history.length} related fixes since ${String(data.firstFixed || '').slice(0, 4)}`}</Heading>
           {data.history.map((h) => (
             <Text key={h.key}>
-              {day(h.resolved)} <Link href={`/browse/${h.key}`}>{h.key}</Link> {h.assignee ? h.assignee.displayName : 'unassigned'} ({pct(h.score)})
+              {day(h.shipped || h.resolved)} <Link href={`/browse/${h.key}`}>{h.key}</Link> {h.assignee ? h.assignee.displayName : 'unassigned'} ({pct(h.score)})
             </Text>
           ))}
         </Box>

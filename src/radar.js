@@ -4,16 +4,23 @@ const STOP = new Set(
   'a an and are as at be but by can do does for from has have how i if in into is it its me my no not of on or our so that the their then there these they this to was we were what when where which while who why will with you your after before just also still cannot cant dont doesnt wont please get got issue bug error fails failing failed when fix fixed fixes flaky test tests failure upgrade cve regression regressed broken works working'.split(' ')
 );
 
-export function normalise(text) {
-  return String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+// "PasswordObfuscator" also counts as "password" and "obfuscator".
+function splitCamel(raw) {
+  return (raw.match(/\b[A-Za-z]*[a-z][A-Z][A-Za-z]*\b/g) || []).map((t) => t.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ');
 }
 
-// Light suffix stripping so "expires", "expired" and "expiring" match.
+export function normalise(text) {
+  const raw = String(text || '');
+  return `${raw} ${splitCamel(raw)}`.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// Light suffix stripping so "obfuscate", "obfuscated", "obfuscation" and
+// "obfuscator" all meet at "obfusc".
+const SUFFIXES = ['ations', 'ation', 'ators', 'ator', 'ated', 'ates', 'ate', 'ing', 'ed', 'es', 's'];
 export function stem(w) {
-  if (w.length > 5 && w.endsWith('ing')) return w.slice(0, -3);
-  if (w.length > 4 && w.endsWith('ed')) return w.slice(0, -2);
-  if (w.length > 4 && w.endsWith('es')) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+  for (const suf of SUFFIXES) {
+    if (w.endsWith(suf) && w.length - suf.length >= 4 && !(suf === 's' && w.endsWith('ss'))) return w.slice(0, -suf.length);
+  }
   return w;
 }
 
@@ -67,7 +74,7 @@ export function idfOf(docs) {
 export const MIN_SCORE = 0.2;
 export const LIKELY_SCORE = 0.35;
 const COMPONENT_BONUS = 0.1;
-const DESCRIPTION_BONUS = 0.1;
+const DESCRIPTION_WEIGHT = 0.6;
 
 // Score each resolved bug against the new bug. The summaries carry the score, so a
 // long description cannot dilute it; the description and a shared component only add
@@ -80,8 +87,8 @@ export function rankFixes(bug, fixes, { min = MIN_SCORE } = {}) {
       const s = similarity(bug.summary, f.summary, idf);
       const d = bug.description ? similarity(bug.description, f.summary, idf) : { score: 0, shared: [] };
       const sharedComponents = (f.components || []).filter((c) => bugComponents.has(c.toLowerCase()));
-      const score = Math.min(1, s.score + DESCRIPTION_BONUS * d.score + (sharedComponents.length ? COMPONENT_BONUS : 0));
-      return { ...f, score, sharedWords: s.shared, sharedComponents };
+      const score = Math.min(1, Math.max(s.score, DESCRIPTION_WEIGHT * d.score) + (sharedComponents.length ? COMPONENT_BONUS : 0));
+      return { ...f, score, sharedWords: [...new Set([...s.shared, ...d.shared])], sharedComponents };
     })
     .filter((f) => f.score >= min && f.sharedWords.length > 0)
     .sort((a, b) => b.score - a.score);
@@ -99,7 +106,7 @@ export function analyse(bug, fixes) {
   const v = verdict(matches);
   const top = matches[0] || null;
   const strong = matches.filter((m) => m.score >= LIKELY_SCORE);
-  const dates = strong.map((m) => m.resolved).filter(Boolean).sort();
+  const dates = matches.slice(0, 5).map((m) => m.shipped || m.resolved).filter(Boolean).sort();
   return {
     issueKey: bug.key,
     summary: bug.summary,
@@ -110,7 +117,8 @@ export function analyse(bug, fixes) {
     timesFixedBefore: matches.filter((m) => m.score >= LIKELY_SCORE).length,
     firstFixed: dates[0] || null,
     lastFixed: dates[dates.length - 1] || null,
-    history: (strong.length > 1 ? strong : matches).slice(0, 5),
+    history: matches.slice(0, 5),
+    related: matches.length,
     searched: fixes.length
   };
 }
@@ -152,14 +160,14 @@ export function adfComment(r) {
   const versions = (o.fixVersions || []).join(', ');
   content.push(para([
     text('Regression Radar: ', bold),
-    text(`${r.headline} (${Math.round(o.score * 100)}% match). It was resolved on ${day(o.resolved)}${versions ? ` in ${versions}` : ''}.`)
+    text(`${r.headline} (${Math.round(o.score * 100)}% match). ${o.shipped ? `Its fix shipped on ${day(o.shipped)}` : `It was resolved on ${day(o.resolved)}`}${versions ? ` in ${versions}` : ''}.`)
   ]));
   if (r.fixer && r.verdict === 'likely') {
     content.push(para([text('Fixed last time by '), { type: 'mention', attrs: { id: r.fixer.accountId, text: `@${r.fixer.displayName}` } }, text('.')]));
   }
   content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
-  if (r.timesFixedBefore > 1) {
-    content.push(para([text(`This has been fixed ${r.timesFixedBefore} times before (first ${day(r.firstFixed)}, last ${day(r.lastFixed)}): ${r.history.map((h) => h.key).join(', ')}.`)]));
+  if (r.history.length > 1) {
+    content.push(para([text(`Related earlier fixes in this area (${day(r.firstFixed)} to ${day(r.lastFixed)}): ${r.history.map((h) => `${h.key} ${Math.round(h.score * 100)}%`).join(', ')}.`)]));
   }
   return { body: { type: 'doc', version: 1, content } };
 }

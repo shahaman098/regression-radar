@@ -55,6 +55,7 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
         status: (i.fields.status && i.fields.status.name) || '',
         resolved: i.fields.resolutiondate || null,
         fixVersions: (i.fields.fixVersions || []).map((v) => v.name),
+        shipped: (i.fields.fixVersions || []).map((v) => v.releaseDate).filter(Boolean).sort()[0] || null,
         components: (i.fields.components || []).map((c) => c.name),
         assignee: person(i.fields.assignee)
       }));

@@ -70,7 +70,7 @@ test('comment is valid ADF, mentions the fixer and lists the history', () => {
   assert.equal(doc.type, 'doc');
   const flat = JSON.stringify(doc);
   assert.match(flat, /"type":"mention"/);
-  assert.match(flat, /fixed 2 times before/);
+  assert.match(flat, /Related earlier fixes in this area/);
   const empty = JSON.stringify(adfComment(analyse({ key: 'X-1', summary: 'dark mode' }, [])).body);
   assert.match(empty, /no earlier fix/);
 });

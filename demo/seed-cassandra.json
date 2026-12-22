@@ -1,0 +1,322 @@
+{
+ "project": {
+  "key": "CASS",
+  "name": "Cassandra (replayed history)"
+ },
+ "versions": [
+  {
+   "name": "3.0.26",
+   "releaseDate": "2022-02-07"
+  },
+  {
+   "name": "3.11.12",
+   "releaseDate": "2022-02-07"
+  },
+  {
+   "name": "3.11.14",
+   "releaseDate": "2022-10-23"
+  },
+  {
+   "name": "3.11.15",
+   "releaseDate": "2023-05-05"
+  },
+  {
+   "name": "4.0-rc2",
+   "releaseDate": "2021-06-27"
+  },
+  {
+   "name": "4.0.0",
+   "releaseDate": "2021-07-26"
+  },
+  {
+   "name": "4.0.10",
+   "releaseDate": "2023-05-25"
+  },
+  {
+   "name": "4.0.14",
+   "releaseDate": "2024-09-20"
+  },
+  {
+   "name": "4.0.2",
+   "releaseDate": "2022-02-07"
+  },
+  {
+   "name": "4.0.21",
+   "releaseDate": "2026-08-07"
+  },
+  {
+   "name": "4.0.5",
+   "releaseDate": "2022-07-18"
+  },
+  {
+   "name": "5.0.1",
+   "releaseDate": "2024-09-20"
+  }
+ ],
+ "components": [
+  "Build",
+  "CI",
+  "Cluster/Gossip",
+  "Cluster/Schema",
+  "Consistency/Batch Log",
+  "Consistency/Repair",
+  "Documentation",
+  "Feature/Authorization",
+  "Feature/Materialized Views",
+  "Feature/SAI",
+  "Legacy/CQL",
+  "Legacy/Core",
+  "Legacy/Local Write-Read Paths",
+  "Local/Commit Log",
+  "Local/Config",
+  "Local/Other",
+  "Local/SSTable",
+  "Observability/Metrics",
+  "Packaging",
+  "Test/dtest/java",
+  "Test/dtest/python",
+  "Test/unit",
+  "Tool/auditlogging",
+  "Tool/bulk load",
+  "Tool/nodetool"
+ ],
+ "resolved": [
+  {
+   "apache": "CASSANDRA-16669",
+   "summary": "Password obfuscation for DCL audit log statements",
+   "description": "Imported from Apache Cassandra CASSANDRA-16669: https://issues.apache.org/jira/browse/CASSANDRA-16669",
+   "component": "Tool/auditlogging",
+   "fixVersion": "4.0.0"
+  },
+  {
+   "apache": "CASSANDRA-16801",
+   "summary": "PasswordObfuscator should not assume PASSWORD is the last item in the WITH clause",
+   "description": "Imported from Apache Cassandra CASSANDRA-16801: https://issues.apache.org/jira/browse/CASSANDRA-16801",
+   "component": "Tool/auditlogging",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-21113",
+   "summary": "PasswordObfuscator fails to obfuscate certain passwords",
+   "description": "Imported from Apache Cassandra CASSANDRA-21113: https://issues.apache.org/jira/browse/CASSANDRA-21113",
+   "component": "Legacy/Core",
+   "fixVersion": "4.0.21"
+  },
+  {
+   "apache": "CASSANDRA-19787",
+   "summary": "Remove centos7 (and use vault mirror for ant-junit rpm download)",
+   "description": "Imported from Apache Cassandra CASSANDRA-19787: https://issues.apache.org/jira/browse/CASSANDRA-19787",
+   "component": "Packaging",
+   "fixVersion": "5.0.1"
+  },
+  {
+   "apache": "CASSANDRA-17132",
+   "summary": "Fix startup issue with internode_application_timeout_in_ms",
+   "description": "Imported from Apache Cassandra CASSANDRA-17132: https://issues.apache.org/jira/browse/CASSANDRA-17132",
+   "component": "Build",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-16839",
+   "summary": "Truncation snapshots unnecessarily created on node startup",
+   "description": "Imported from Apache Cassandra CASSANDRA-16839: https://issues.apache.org/jira/browse/CASSANDRA-16839",
+   "component": "Tool/nodetool",
+   "fixVersion": "3.0.26"
+  },
+  {
+   "apache": "CASSANDRA-17291",
+   "summary": "Test Failure: unit test compression: testTokenGenerator_single_rack_or_single_rf",
+   "description": "Imported from Apache Cassandra CASSANDRA-17291: https://issues.apache.org/jira/browse/CASSANDRA-17291",
+   "component": "Test/unit",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-17629",
+   "summary": "Fix flaky dtest - upgrade.upgrade_tests.upgrade_through_versions_test.TestProtoV3Upgrade_AllVersions_EndsAt_3_11_X.test_rolling_upgrade",
+   "description": "Imported from Apache Cassandra CASSANDRA-17629: https://issues.apache.org/jira/browse/CASSANDRA-17629",
+   "component": "Cluster/Schema",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-17275",
+   "summary": "FAQ page contains bullet list of div tags",
+   "description": "Imported from Apache Cassandra CASSANDRA-17275: https://issues.apache.org/jira/browse/CASSANDRA-17275",
+   "component": "Documentation",
+   "fixVersion": "3.11.14"
+  },
+  {
+   "apache": "CASSANDRA-19400",
+   "summary": "IndexStatusManager needs to prioritize SUCCESS over UNKNOWN states to maximize availability",
+   "description": "Imported from Apache Cassandra CASSANDRA-19400: https://issues.apache.org/jira/browse/CASSANDRA-19400",
+   "component": "Feature/SAI",
+   "fixVersion": "5.0.1"
+  },
+  {
+   "apache": "CASSANDRA-17168",
+   "summary": "Don't block gossip when clearing snapshots for failing repairs",
+   "description": "Imported from Apache Cassandra CASSANDRA-17168: https://issues.apache.org/jira/browse/CASSANDRA-17168",
+   "component": "Consistency/Repair",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-17609",
+   "summary": "Fix org.apache.cassandra.db.compaction.CompactionsCQLTest.testLCSThresholdParams-cdc (from org.apache.cassandra.db.compaction.CompactionsCQLTest-cdc)",
+   "description": "Imported from Apache Cassandra CASSANDRA-17609: https://issues.apache.org/jira/browse/CASSANDRA-17609",
+   "component": "CI",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-18448",
+   "summary": "Missing \"SSTable Count\" metric  when using nodetool with \"--format\" option",
+   "description": "Imported from Apache Cassandra CASSANDRA-18448: https://issues.apache.org/jira/browse/CASSANDRA-18448",
+   "component": "Tool/nodetool",
+   "fixVersion": "3.11.15"
+  },
+  {
+   "apache": "CASSANDRA-16898",
+   "summary": "The clustering order logic in Materialized view creation changed in 4.0",
+   "description": "Imported from Apache Cassandra CASSANDRA-16898: https://issues.apache.org/jira/browse/CASSANDRA-16898",
+   "component": "Feature/Materialized Views",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-17680",
+   "summary": "Fix flaky topology_test.py::TestTopology::test_simple_decommission",
+   "description": "Imported from Apache Cassandra CASSANDRA-17680: https://issues.apache.org/jira/browse/CASSANDRA-17680",
+   "component": "CI",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-19448",
+   "summary": "CommitlogArchiver only has granularity to seconds for restore_point_in_time",
+   "description": "Imported from Apache Cassandra CASSANDRA-19448: https://issues.apache.org/jira/browse/CASSANDRA-19448",
+   "component": "Local/Commit Log",
+   "fixVersion": "4.0.14"
+  },
+  {
+   "apache": "CASSANDRA-17117",
+   "summary": "CQLSSTableWriter backwards compatibility fix for Date fields",
+   "description": "Imported from Apache Cassandra CASSANDRA-17117: https://issues.apache.org/jira/browse/CASSANDRA-17117",
+   "component": "Local/SSTable",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-17131",
+   "summary": "Fix formatting in  cassandra.yaml",
+   "description": "Imported from Apache Cassandra CASSANDRA-17131: https://issues.apache.org/jira/browse/CASSANDRA-17131",
+   "component": "Build",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-17049",
+   "summary": "Fix rare NPE caused by batchlog replay / node decomission races",
+   "description": "Imported from Apache Cassandra CASSANDRA-17049: https://issues.apache.org/jira/browse/CASSANDRA-17049",
+   "component": "Consistency/Batch Log",
+   "fixVersion": "3.0.26"
+  },
+  {
+   "apache": "CASSANDRA-17072",
+   "summary": "DebuggableThreadPoolExecutor does not propagate client warnings",
+   "description": "Imported from Apache Cassandra CASSANDRA-17072: https://issues.apache.org/jira/browse/CASSANDRA-17072",
+   "component": "Local/Other",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-17602",
+   "summary": "sstableloader not respecting conf-path flag",
+   "description": "Imported from Apache Cassandra CASSANDRA-17602: https://issues.apache.org/jira/browse/CASSANDRA-17602",
+   "component": "Tool/bulk load",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-17606",
+   "summary": "Fix dtest-upgrade.upgrade_tests.upgrade_through_versions_test.TestProtoV3Upgrade_AllVersions_RandomPartitioner_EndsAt_3_11_X_HEAD.test_rolling_upgrade_with_internode_ssl",
+   "description": "Imported from Apache Cassandra CASSANDRA-17606: https://issues.apache.org/jira/browse/CASSANDRA-17606",
+   "component": "CI",
+   "fixVersion": "4.0.5"
+  },
+  {
+   "apache": "CASSANDRA-16847",
+   "summary": "nodetool assassinate of a node that failed bootstrap may lead to IndexOutOfBoundsException",
+   "description": "Imported from Apache Cassandra CASSANDRA-16847: https://issues.apache.org/jira/browse/CASSANDRA-16847",
+   "component": "Cluster/Gossip",
+   "fixVersion": "3.11.12"
+  },
+  {
+   "apache": "CASSANDRA-21525",
+   "summary": "Class Loading Improvements",
+   "description": "Imported from Apache Cassandra CASSANDRA-21525: https://issues.apache.org/jira/browse/CASSANDRA-21525",
+   "component": "Local/Config",
+   "fixVersion": "4.0.21"
+  },
+  {
+   "apache": "CASSANDRA-16720",
+   "summary": "Fix  org.apache.cassandra.distributed.test.FqlReplayDDLExclusionTest.test",
+   "description": "Imported from Apache Cassandra CASSANDRA-16720: https://issues.apache.org/jira/browse/CASSANDRA-16720",
+   "component": "Test/dtest/java",
+   "fixVersion": "4.0-rc2"
+  },
+  {
+   "apache": "CASSANDRA-16944",
+   "summary": "Single partition reads can read more SSTables than required ",
+   "description": "Imported from Apache Cassandra CASSANDRA-16944: https://issues.apache.org/jira/browse/CASSANDRA-16944",
+   "component": "Legacy/Local Write-Read Paths",
+   "fixVersion": "3.0.26"
+  },
+  {
+   "apache": "CASSANDRA-17918",
+   "summary": "DESCRIBE output does not quote column names using reserved keywords",
+   "description": "Imported from Apache Cassandra CASSANDRA-17918: https://issues.apache.org/jira/browse/CASSANDRA-17918",
+   "component": "Legacy/CQL",
+   "fixVersion": "4.0.10"
+  },
+  {
+   "apache": "CASSANDRA-16954",
+   "summary": "Flaky tests due to teardown failure",
+   "description": "Imported from Apache Cassandra CASSANDRA-16954: https://issues.apache.org/jira/browse/CASSANDRA-16954",
+   "component": "Test/dtest/python",
+   "fixVersion": "3.0.26"
+  },
+  {
+   "apache": "CASSANDRA-15153",
+   "summary": "Ensure Caffeine cache does not return stale entries",
+   "description": "Imported from Apache Cassandra CASSANDRA-15153: https://issues.apache.org/jira/browse/CASSANDRA-15153",
+   "component": "Feature/Authorization",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-16900",
+   "summary": "org.apache.cassandra.db.rows.ArrayCell#unsharedHeapSizeExcludingData includes data twice",
+   "description": "Imported from Apache Cassandra CASSANDRA-16900: https://issues.apache.org/jira/browse/CASSANDRA-16900",
+   "component": "Legacy/Local Write-Read Paths",
+   "fixVersion": "4.0.2"
+  },
+  {
+   "apache": "CASSANDRA-20611",
+   "summary": "cassandra-env.sh file website page mentions unused cassandra.boot_without_jna ",
+   "description": "Imported from Apache Cassandra CASSANDRA-20611: https://issues.apache.org/jira/browse/CASSANDRA-20611",
+   "component": "Documentation",
+   "fixVersion": "4.0.21"
+  },
+  {
+   "apache": "CASSANDRA-16803",
+   "summary": "jvm-dtest-upgrade failing MixedModeReadTest.mixedModeReadColumnSubsetDigestCheck, ClassNotFoundException: com.vdurmont.semver4j.Semver",
+   "description": "Imported from Apache Cassandra CASSANDRA-16803: https://issues.apache.org/jira/browse/CASSANDRA-16803",
+   "component": "Test/dtest/java",
+   "fixVersion": "3.0.26"
+  },
+  {
+   "apache": "CASSANDRA-17052",
+   "summary": "Queries performed with NODE_LOCAL consistency level do not update request metrics",
+   "description": "Imported from Apache Cassandra CASSANDRA-17052: https://issues.apache.org/jira/browse/CASSANDRA-17052",
+   "component": "Observability/Metrics",
+   "fixVersion": "4.0.2"
+  }
+ ],
+ "demoBug": {
+  "apache": "CASSANDRA-21559",
+  "summary": "Regression in PasswordObfuscator for dollar-quoted passwords",
+  "description": "Dollar-quoted passwords are not obfuscated in the audit log.\n\nCREATE ROLE r WITH PASSWORD = $$secr'et$$;",
+  "component": "Legacy/Core"
+ }
+}
