@@ -27,7 +27,7 @@ A match alone does not prove a regression, so the app compares the bug's affecte
 ```bash
 npm install
 npm test          # 23 unit tests on the matching and release logic
-forge register    # replaces the placeholder app id
+forge register    # gives your copy its own app id
 forge deploy
 forge install     # choose Jira and your site
 ```
@@ -35,3 +35,9 @@ forge install     # choose Jira and your site
 ## Limits
 - The panel and trigger match on keywords and components, so a reworded bug can be missed. The Rovo agent can compare by meaning, over at most 40 fixed bugs that share a word with the report. The evidence is always shown so a person can judge.
 - Automatic writes (labels, comment, link) run as the app. Writes a person asks for from the panel or Rovo run as that person.
+
+## Hackathon
+Built on 22 December 2026 and entered in ForgeHacks December 2026. The first commits are called Triage Desk, an earlier version of the same idea. It was first planned for Atlassian's Codegeist 2026 and was not submitted there.
+
+## License
+MIT, see [LICENSE](LICENSE).
