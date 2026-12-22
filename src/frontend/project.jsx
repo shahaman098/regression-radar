@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Box, DynamicTable, Heading, HorizontalBarChart, Inline, Link, SectionMessage, Spinner, Stack, Strong, Text } from '@forge/react';
+import ForgeReconciler, { Box, Button, Code, DynamicTable, Heading, HorizontalBarChart, Inline, Link, SectionMessage, Spinner, Stack, Strong, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { TRY_TITLE } from '../sample';
 
 const head = {
   cells: [
@@ -21,11 +22,49 @@ const openHead = {
 
 const App = () => {
   const [data, setData] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState(null);
   useEffect(() => { invoke('project').then(setData); }, []);
+
+  const load = async () => {
+    setBusy(true);
+    const r = await invoke('samples');
+    setSample(r);
+    // Jira's search needs a moment to index the new issues.
+    if (!r.error) {
+      await new Promise((done) => { setTimeout(done, 3000); });
+      setData(await invoke('project'));
+    }
+    setBusy(false);
+  };
 
   if (!data) return <Spinner label="Comparing this project's fixed bugs" />;
   if (data.error) return <SectionMessage appearance="error"><Text>{data.error}</Text></SectionMessage>;
-  if (!data.groups.length && !data.returned.length) return <SectionMessage appearance="success"><Text>No repeat fixes among the {data.checked} most recently fixed bugs.</Text></SectionMessage>;
+
+  const next = sample && !sample.error ? (
+    <SectionMessage appearance="success" title="Three sample bugs are in this project, already fixed">
+      <Text>Now create a new Bug with this title, then open it. Within a few seconds Regression Radar comments with the earlier fix:</Text>
+      <Code>{TRY_TITLE}</Code>
+    </SectionMessage>
+  ) : null;
+  const failed = sample && sample.error ? <SectionMessage appearance="error"><Text>{sample.error}</Text></SectionMessage> : null;
+
+  if (!data.groups.length && !data.returned.length) {
+    return (
+      <Stack space="space.200">
+        {next}
+        {failed}
+        <SectionMessage appearance="information">
+          <Text>{data.checked ? `No repeat fixes among the ${data.checked} most recently fixed bugs.` : 'This project has no fixed bugs yet. Regression Radar compares each new bug with the ones you have closed.'}</Text>
+        </SectionMessage>
+        {data.checked < 5 && !next ? (
+          <Box>
+            <Button onClick={load} isDisabled={busy}>{busy ? 'Creating sample bugs' : 'Load 3 sample bugs to try it'}</Button>
+          </Box>
+        ) : null}
+      </Stack>
+    );
+  }
 
   const rows = data.groups.map((g, i) => ({
     key: `g${i}`,
@@ -48,6 +87,7 @@ const App = () => {
 
   return (
     <Stack space="space.300">
+      {next}
       {openRows.length > 0 && (
         <Box>
           <Heading size="small">Open now: likely regressions</Heading>
@@ -61,7 +101,7 @@ const App = () => {
         <Heading size="small">Fixed more than once</Heading>
         <DynamicTable head={head} rows={rows} rowsPerPage={10} defaultSortKey="count" defaultSortOrder="DESC" />
       </Box>
-      {data.components.length > 2 && (
+      {data.components.length > 1 && data.components[0].count > 2 && (
         <Box>
           <Heading size="small">Repeat fixes by component</Heading>
           <HorizontalBarChart data={data.components} xAccessor="name" yAccessor="count" height={Math.max(160, data.components.length * 44)} />

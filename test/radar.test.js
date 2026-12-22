@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keywords, similarity, rankFixes, verdict, analyse, buildJql, resolveIssueKey, adfComment, linkBody, recurrence, releaseCheck } from '../src/radar.js';
+import { SAMPLE_BUGS, TRY_TITLE } from '../src/sample.js';
 
 const ana = { accountId: 'a1', displayName: 'Ana' };
 const ben = { accountId: 'b2', displayName: 'Ben' };
@@ -155,4 +156,11 @@ test('recurrence chains all three password fixes into one group', () => {
 test('recurrence ignores words that most tickets in the project share', () => {
   const r = recurrence('alpha beta gamma delta epsilon zeta theta kappa'.split(' ').map((w, i) => ({ key: `T-${i}`, summary: `org.apache.cassandra.distributed ${w}`, shipped: '2024-01-01', components: [] })));
   assert.equal(r.groups.length, 0);
+});
+
+test('the sample bugs give a likely match for the title the page suggests', () => {
+  const fixes = SAMPLE_BUGS.map((b, i) => ({ key: `S-${i + 1}`, summary: b.summary, components: [], versions: [], fixVersions: [] }));
+  const r = analyse({ key: 'S-9', summary: TRY_TITLE, components: [] }, fixes);
+  assert.equal(r.verdict, 'likely');
+  assert.ok(['S-1', 'S-2'].includes(r.original.key));
 });

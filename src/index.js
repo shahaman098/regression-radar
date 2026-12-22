@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import { analyseIssue, projectRadar, reportIssue } from './jira';
+import { analyseIssue, loadSamples, projectRadar, reportIssue } from './jira';
 import { releaseText } from './radar';
 
 const resolver = new Resolver();
@@ -24,6 +24,12 @@ resolver.define('project', (req) => {
   const ext = req.context && req.context.extension;
   const key = ext && ext.project && ext.project.key;
   return key ? safe(() => projectRadar(key)) : { error: 'No project in context' };
+});
+
+resolver.define('samples', (req) => {
+  const ext = req.context && req.context.extension;
+  const key = ext && ext.project && ext.project.key;
+  return key ? safe(() => loadSamples(key)) : { error: 'No project in context' };
 });
 
 resolver.define('analyse', (req) => {

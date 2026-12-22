@@ -1,5 +1,6 @@
 import api, { route } from '@forge/api';
 import { analyse, buildJql, adfComment, linkBody, recurrence } from './radar';
+import { SAMPLE, SAMPLE_BUGS } from './sample';
 
 export const MARK = 'regression-radar';
 export const SUSPECT = 'regression-suspect';
@@ -110,7 +111,7 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
       console.error(`Regression Radar search failed: ${e.message}`);
     }
   }
-  return { ...analyse(bug, fixes), description: bug.description.slice(0, 1500), candidates, isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK) };
+  return { ...analyse(bug, fixes), description: bug.description.slice(0, 1500), candidates, isBug: isBug(f.issuetype), searchError, reported: (f.labels || []).includes(MARK), isSample: (f.labels || []).includes(SAMPLE) };
 }
 
 // Writes the verdict back to Jira: labels, an evidence comment that @mentions the
@@ -119,6 +120,7 @@ export async function analyseIssue(issueKey, { asUser = false } = {}) {
 // can still post a possible match from the panel or Rovo.
 export async function reportIssue(issueKey, { force = false, asUser = false } = {}) {
   const r = await analyseIssue(issueKey, { asUser });
+  if (r.isSample && !force) return r;
   if (r.reported || !r.original) return r;
   if (!force && (!r.isBug || r.verdict !== 'likely')) return r;
   const labels = [MARK, r.release.status === 'upgrade' ? FIXED : SUSPECT];
@@ -144,4 +146,42 @@ export async function reportIssue(issueKey, { force = false, asUser = false } = 
     }
   }
   return { ...r, reported: true };
+}
+
+const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
+
+// Creates and closes the sample bugs, as the person who asked, so an empty project has
+// a history to compare with. Does nothing if they are already there.
+export async function loadSamples(projectKey) {
+  const key = String(projectKey).replace(/[^A-Za-z0-9_]/g, '');
+  const jql = `project = "${key}" AND labels = ${SAMPLE}`;
+  const have = await jira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${1}&fields=summary`, undefined, true);
+  if (have.issues.length) return { created: 0 };
+  const meta = await jira(route`/rest/api/3/issue/createmeta/${key}/issuetypes`, undefined, true);
+  const bug = (meta.issueTypes || []).find((t) => !t.subtask && /bug|defect/i.test(t.name));
+  if (!bug) throw new Error('This project has no Bug work type. Add one, or try a software project.');
+  const keys = [];
+  for (const b of SAMPLE_BUGS) {
+    const issue = await jira(route`/rest/api/3/issue`, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        fields: {
+          project: { key },
+          issuetype: { id: bug.id },
+          summary: b.summary,
+          labels: [SAMPLE],
+          description: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: b.description }] }] }
+        }
+      })
+    }, true);
+    keys.push(issue.key);
+  }
+  for (const k of keys) {
+    const { transitions } = await jira(route`/rest/api/3/issue/${k}/transitions`, undefined, true);
+    const done = transitions.find((t) => t.to && t.to.statusCategory && t.to.statusCategory.key === 'done');
+    if (!done) throw new Error(`Created ${keys.join(', ')}, but this workflow has no direct step to Done. Close them by hand to continue.`);
+    await jira(route`/rest/api/3/issue/${k}/transitions`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ transition: { id: done.id } }) }, true);
+  }
+  return { created: keys.length };
 }

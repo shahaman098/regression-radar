@@ -26,7 +26,7 @@ A match alone does not prove a regression, so the app compares the bug's affecte
 ## Run it
 ```bash
 npm install
-npm test          # 21 unit tests on the matching and release logic
+npm test          # 22 unit tests on the matching and release logic
 forge register    # replaces the placeholder app id
 forge deploy
 forge install     # choose Jira and your site
