@@ -107,19 +107,19 @@ export async function reportIssue(issueKey, { force = false, asUser = false } = 
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ update: { labels: labels.map((l) => ({ add: l })) } })
-  });
+  }, asUser);
   await jira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(adfComment(r))
-  });
+  }, asUser);
   if (r.original) {
     try {
       await jira(route`/rest/api/3/issueLink`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(linkBody(r.issueKey, r.original.key))
-      });
+      }, asUser);
     } catch (e) {
       console.error(`Regression Radar link failed: ${e.message}`);
     }
