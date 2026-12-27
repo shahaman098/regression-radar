@@ -43,7 +43,7 @@ jobs:
       - uses: shahaman098/regression-radar@main
 ```
 
-It writes what it found to the job summary, and comments on the issue only when the match is strong. Set `comment: "false"` to keep it silent. The model runs on the GitHub runner, so no key is needed. We ran the check on a real Svelte issue ([#18375](https://github.com/sveltejs/svelte/issues/18375)) without posting, and it named the right fix. It has not yet run inside GitHub Actions on a live repository.
+It writes what it found to the job summary, and comments on the issue only when the match is strong. Set `comment: "false"` to keep it silent. The model runs on the GitHub runner, so no key is needed. We ran the check on a real Svelte issue ([#18375](https://github.com/sveltejs/svelte/issues/18375)) without posting, and it named the right fix. It has also run live on this repository, as a small test. We filed four bugs we had really fixed here, then opened [a reworded repeat](https://github.com/shahaman098/regression-radar/issues/9) of one. It put the right fix first of the four but rated it a possible match, not a strong one, so it wrote the job summary and did not comment. We have not yet seen it post a comment live, and it has not run on anyone else's project.
 
 ## Does it work?
 
