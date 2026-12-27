@@ -32,6 +32,10 @@ const heroOwnButton = document.getElementById('hero-own');
 const state = {
   projects: [],
   examples: [],
+  savedResults: {},
+  modelReady: false,
+  modelWarming: false,
+  savedNote: null,
   exampleButtons: [],
   calibration: null,
   thresholds: null,
@@ -472,14 +476,80 @@ function renderResult(info) {
     fragment.append(el('p', 'unlinked', UNLINKED_TEXT));
   }
 
-  fragment.append(el(
-    'p',
-    'searched',
-    `Searched ${formatCount(info.count)} fixed bugs in ${formatSeconds(info.ms)} s on your device.`
-  ));
+  if (info.savedOn) {
+    fragment.append(savedNote(info));
+  } else {
+    fragment.append(el(
+      'p',
+      'searched',
+      `Searched ${formatCount(info.count)} fixed bugs in ${formatSeconds(info.ms)} s on your device.`
+    ));
+  }
 
   resultEl.replaceChildren(fragment);
   revealResult();
+}
+
+/* ---------- Saved example results, shown only until the AI model has loaded ---------- */
+
+function savedNote(info) {
+  const note = el('div', 'saved-note');
+  note.append(el(
+    'p',
+    'searched',
+    `Saved result. This page searched ${formatCount(info.count)} fixed bugs for it on ${formatFiledDate(info.savedOn)}.`
+  ));
+  const step = el('p', 'searched', '');
+  const button = el('button', 'btn btn-outline', 'Run it live');
+  button.type = 'button';
+  button.addEventListener('click', () => runCheck({ scroll: true }));
+  note.append(step, button);
+  state.savedNote = { step, button };
+  updateSavedNote(state.modelReady ? 'ready' : 'loading');
+  return note;
+}
+
+function updateSavedNote(phase, percent) {
+  if (!state.savedNote) return;
+  const { step, button } = state.savedNote;
+  button.hidden = phase !== 'ready';
+  if (phase === 'ready') step.textContent = 'The AI model has loaded, so you can run the same search on your device.';
+  else if (phase === 'failed') step.textContent = 'The AI model could not load, so live searches will not work. Check your connection and reload the page.';
+  else step.textContent = `Loading the AI model for live searches${isNumber(percent) ? `: ${percent}%` : '...'}`;
+}
+
+async function warmModel(text) {
+  if (state.modelReady || state.modelWarming) return;
+  state.modelWarming = true;
+  try {
+    await embed([text], (message) => {
+      if (message.phase !== 'load') return;
+      const percent = isNumber(message.progress) ? Math.max(0, Math.min(100, Math.round(message.progress))) : null;
+      updateSavedNote('loading', percent);
+      // A search started during the download waits for the same model, so show it the progress.
+      if (state.searchEls) modelProgress(runId, message, 'query');
+    });
+    state.modelReady = true;
+    updateSavedNote('ready');
+  } catch (error) {
+    console.error(error);
+    updateSavedNote('failed');
+  } finally {
+    state.modelWarming = false;
+  }
+}
+
+function showSaved(example, saved, { scroll = false } = {}) {
+  runId += 1;
+  scrollResult = Boolean(scroll);
+  statusEl.textContent = '';
+  renderResult({
+    ...saved,
+    example,
+    newReport: { key: example.key, date: example.filed, title: example.title, body: example.body },
+    canEdit: true,
+  });
+  warmModel(textOf(example));
 }
 
 function scrollToResult() {
@@ -563,7 +633,9 @@ function modelProgress(id, message, kind) {
 
 async function embedSafe(texts, id, kind) {
   try {
-    return await embed(texts, (message) => modelProgress(id, message, kind), kind === 'bugs' ? 80 : undefined);
+    const rows = await embed(texts, (message) => modelProgress(id, message, kind), kind === 'bugs' ? 80 : undefined);
+    state.modelReady = true;
+    return rows;
   } catch (error) {
     console.error(error);
     throw new Error('The AI model could not run. Check your connection, reload the page and try again.');
@@ -1040,7 +1112,9 @@ function applyExample(example, { scroll = false } = {}) {
   renderExampleInfo();
   updateAnyField();
   form.hidden = true;
-  runCheck({ scroll });
+  const saved = example.key ? state.savedResults[example.key] : null;
+  if (saved && !state.modelReady) showSaved(example, saved, { scroll });
+  else runCheck({ scroll });
 }
 
 function openOwnForm() {
@@ -1124,16 +1198,18 @@ function markReady() {
 
 async function init() {
   try {
-    const [projects, examples, calibration, thresholds] = await Promise.all([
+    const [projects, examples, calibration, thresholds, savedResults] = await Promise.all([
       fetchJson('index-data/projects.json'),
       fetchJson('index-data/examples.json'),
       fetchJson('index-data/calibration.json'),
       fetchJson('index-data/thresholds.json'),
+      fetchJson('index-data/saved-results.json').catch(() => ({})),
     ]);
     state.projects = Array.isArray(projects) ? projects : [];
     state.examples = Array.isArray(examples) ? examples : [];
     state.calibration = calibration;
     state.thresholds = thresholds;
+    state.savedResults = savedResults || {};
     renderProof(calibration);
     populateProjects();
     populateExamples();

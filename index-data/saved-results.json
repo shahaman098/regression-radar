@@ -1,0 +1,175 @@
+{
+ "YARN-11935": {
+  "savedOn": "2026-12-27",
+  "verdict": "likely",
+  "topScore": 1.0918436333236512,
+  "top3": [
+   {
+    "bug": [
+     "YARN-5920",
+     "Fix deadlock in TestRMHA.testTransitionedToStandbyShouldNotHang",
+     "In build [linkg|https://builds.apache.org/job/PreCommit-YARN-Build/13986/artifact/patchprocess/patch-unit-hadoop-yarn-project_hadoop-yarn_hadoop-yarn-server_hadoop-yarn-server-resourcemanager.txt] test case timed out. This need to be investigated.",
+     "2016-11-24",
+     [
+      "2.9.0",
+      "3.0.0-alpha2",
+      "2.8.2"
+     ]
+    ],
+    "score": 1.0918436333236512,
+    "cosine": 0.8524312973022461
+   },
+   {
+    "bug": [
+     "YARN-9311",
+     "TestRMRestart hangs due to a deadlock",
+     "{{TestRMRestart#testRMStateStoreDispatcherDrainedOnRMStop}} hangs as {{MockRM}} start runs in an infinite loop at {{handleStoreEvent}} [INFO] Running org.apache.hadoop.yarn.server.resourcemanager.TestRMRestart [INFO] Running org.apache.hadoop.yarn.server.resourcemanager.TestMoveApplication [INFO] Te",
+     "2019-02-27",
+     [
+      "3.3.0"
+     ]
+    ],
+    "score": 0.6887352079404355,
+    "cosine": 0.5969136953353882
+   },
+   {
+    "bug": [
+     "YARN-1929",
+     "DeadLock in RM when automatic failover is enabled.",
+     "Dead lock detected in RM when automatic failover is enabled. Found one Java-level deadlock: ============================= \"Thread-2\": waiting to lock monitor 0x00007fb514303cf0 (object 0x00000000ef153fd0, a org.apache.hadoop.ha.ActiveStandbyElector), which is held by \"main-EventThread\" \"main-EventTh",
+     "2014-04-29",
+     [
+      "2.4.1"
+     ]
+    ],
+    "score": 0.6689352100682788,
+    "cosine": 0.5679335594177246
+   }
+  ],
+  "evidence": {
+   "userSentence": "Fix deadlock in TestRMHA#testTransitionedToStandbyShouldNotHang",
+   "bugSentence": "Fix deadlock in TestRMHA.testTransitionedToStandbyShouldNotHang"
+  },
+  "issueUrl": "https://issues.apache.org/jira/browse/",
+  "releaseLine": "Reported on 3.5.0, which already contains that fix, so the fix may not have held.",
+  "release": {
+   "status": "returned",
+   "affected": "3.5.0"
+  },
+  "version": "3.5.0",
+  "count": 2697
+ },
+ "KAFKA-8255": {
+  "savedOn": "2026-12-27",
+  "verdict": "likely",
+  "topScore": 0.977157467894346,
+  "top3": [
+   {
+    "bug": [
+     "KAFKA-5634",
+     "Replica fetcher thread crashes due to OffsetOutOfRangeException",
+     "We have seen the following exception recently: kafka.common.KafkaException: error processing data for partition [foo,0] offset 1459250 at kafka.server.AbstractFetcherThread$$anonfun$processFetchRequest$2$$anonfun$apply$mcV$sp$1$$anonfun$apply$2.apply(AbstractFetcherThread.scala:203) at kafka.server.",
+     "2017-07-27",
+     [
+      "0.11.0.1"
+     ]
+    ],
+    "score": 0.977157467894346,
+    "cosine": 0.7282017469406128
+   },
+   {
+    "bug": [
+     "KAFKA-6666",
+     "OffsetOutOfRangeException: Replica Thread Stopped Resulting in Underreplicated Partitions",
+     "Hello All, Currently we were seeing a few underreplicated partitions on our test cluster which is used for Intergation testing. On debugging more we found the replica thread was stopped due to an error Caused by: org.apache.kafka.common.errors.OffsetOutOfRangeException: Cannot increment the log star",
+     "2018-05-31",
+     [
+      "1.1.0"
+     ]
+    ],
+    "score": 0.8928288645998859,
+    "cosine": 0.6896932125091553
+   },
+   {
+    "bug": [
+     "KAFKA-7104",
+     "ReplicaFetcher thread may die because of inconsistent log start offset in fetch response",
+     "What we saw: The follower fetches offset 116617, which it was able successfully append. However, leader's log start offset in fetch request was 116753, which was higher than fetched offset 116617. When replica fetcher thread tried to increment log start offset to leader's log start offset, it failed",
+     "2018-06-28",
+     [
+      "1.0.2",
+      "1.1.1",
+      "2.0.0"
+     ]
+    ],
+    "score": 0.8360812679652437,
+    "cosine": 0.7074397206306458
+   }
+  ],
+  "evidence": {
+   "userSentence": "Replica fetcher thread exits with OffsetOutOfRangeException",
+   "bugSentence": "Replica fetcher thread crashes due to OffsetOutOfRangeException"
+  },
+  "issueUrl": "https://issues.apache.org/jira/browse/",
+  "releaseLine": null,
+  "release": null,
+  "version": "",
+  "count": 2504
+ },
+ "NIFI-5796": {
+  "savedOn": "2026-12-27",
+  "verdict": "likely",
+  "topScore": 0.9597578986497259,
+  "top3": [
+   {
+    "bug": [
+     "NIFI-5630",
+     "Status History no longer showing counter values",
+     "When viewing Status History for a Processor, if that processor has any counters, they should be shown in the Status History. This was added a few releases ago but on master appears not to show this in 1.8.0-SNAPSHOT. Appears to be ok in 1.7.1",
+     "2018-09-25",
+     [
+      "1.8.0"
+     ]
+    ],
+    "score": 0.9597578986497259,
+    "cosine": 0.5255966782569885
+   },
+   {
+    "bug": [
+     "NIFI-1222",
+     "NiFi shows double the correct amount for 'Counters' in the UI",
+     "The counters that are shown in the UI for processors always show twice the value that they should.",
+     "2015-11-25",
+     [
+      "0.4.0"
+     ]
+    ],
+    "score": 0.7761879823839752,
+    "cosine": 0.46978336572647095
+   },
+   {
+    "bug": [
+     "NIFI-2265",
+     "Authorization: Able to see hidden processor information in Status History",
+     "When a user is not privileged to see a processor, on the canvas the Name and Type of the Processor is properly hidden. But if you right-click on the processor and select \"Stats\", this information is displayed in the Status History. Screenshot attached.",
+     "2016-07-22",
+     [
+      "1.0.0",
+      "1.0.0-Beta"
+     ]
+    ],
+    "score": 0.6509275732901402,
+    "cosine": 0.43856292963027954
+   }
+  ],
+  "evidence": {
+   "userSentence": "Processors' Counter values in Status History not showing correct value",
+   "bugSentence": "Status History no longer showing counter values"
+  },
+  "issueUrl": "https://issues.apache.org/jira/browse/",
+  "releaseLine": null,
+  "release": null,
+  "version": "",
+  "count": 1821
+ }
+}
