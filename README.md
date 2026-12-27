@@ -161,8 +161,8 @@ We then opened a second repeat, worded much closer to the original, and it [post
 ```bash
 git clone https://github.com/shahaman098/regression-radar.git
 cd regression-radar
-python3 -m http.server 8000   # then open http://localhost:8000
 node --test test/             # needs Node 20 or newer, nothing to install
+python3 -m http.server 8000   # keeps running; open http://localhost:8000
 ```
 
 | Folder | What is in it |

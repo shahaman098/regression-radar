@@ -1185,6 +1185,8 @@ function openCheckLink() {
   form.hidden = true;
   document.activeElement?.blur();
   runCheck();
+  // Start the model download now rather than after GitHub has sent the issue.
+  warmModel(ref.repo);
   scrollToElement(document.getElementById('try'));
   return true;
 }

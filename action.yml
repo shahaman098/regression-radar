@@ -19,7 +19,13 @@ runs:
         node-version: 22
     - name: Install the model runtime
       shell: bash
-      run: npm install --no-save --prefix "$RUNNER_TEMP/radar" @huggingface/transformers@4.3.2
+      # Three tries, so one network timeout does not lose the check.
+      run: |
+        for try in 1 2 3; do
+          npm install --no-save --prefix "$RUNNER_TEMP/radar" @huggingface/transformers@4.3.2 && exit 0
+          sleep 5
+        done
+        exit 1
     - name: Check for an earlier fix
       shell: bash
       env:
