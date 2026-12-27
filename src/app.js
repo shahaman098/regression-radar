@@ -496,7 +496,7 @@ function shareNote(link) {
   const note = el('div', 'saved-note');
   const button = el('button', 'btn btn-outline', 'Copy a link to this check');
   button.type = 'button';
-  const text = el('p', 'searched', 'Share it: the link runs this same check on the other person's device.');
+  const text = el('p', 'searched', 'Share it: the link runs this same check for whoever opens it.');
   button.addEventListener('click', async () => {
     if (await copyToClipboard(link)) button.textContent = 'Link copied';
     else text.textContent = link;

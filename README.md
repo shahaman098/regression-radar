@@ -172,7 +172,7 @@ node --test test/             # needs Node 20 or newer, nothing to install
 | [`index-data/`](index-data) | The six built-in Apache projects and the examples |
 | [`action/`](action) | The GitHub Action |
 | [`model/`](model) | Training, evaluation and every test result |
-| [`test/`](test) | 77 tests |
+| [`test/`](test) | 84 tests |
 
 <details>
 <summary><b>Repeat the training and the tests</b></summary>
