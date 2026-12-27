@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-label="Original fix in the top 3, out of 234 real repeats. GitHub's own order 40, keywords 79, Regression Radar 110.">
+<rect width="1000" height="380" rx="14" fill="#15102a"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" fill="#fff">
+<text x="44" y="58" font-size="27" font-weight="800">The original fix was in the top 3</text>
+<text x="44" y="88" font-size="17" fill="#c9bcfb">out of 234 real repeats, from 9 GitHub projects the model never trained on</text>
+<text x="44" y="136" font-size="18" font-weight="600">GitHub's own order</text><text x="956" y="136" font-size="22" font-weight="800" text-anchor="end">40</text>
+<rect x="44" y="148" width="912" height="20" fill="#2b2450"/><rect x="44" y="148" width="155.9" height="20" fill="#f3effe"/>
+<text x="44" y="210" font-size="18" font-weight="600">Keywords</text><text x="956" y="210" font-size="22" font-weight="800" text-anchor="end">79</text>
+<rect x="44" y="222" width="912" height="20" fill="#2b2450"/><rect x="44" y="222" width="307.9" height="20" fill="#f3effe"/>
+<text x="44" y="292" font-size="22" font-weight="800">Regression Radar</text><text x="956" y="294" font-size="38" font-weight="800" text-anchor="end">110</text>
+<rect x="44" y="308" width="912" height="30" fill="#2b2450"/><rect x="44" y="308" width="428.7" height="30" fill="#e0402a"/>
+</g></svg>
