@@ -20,7 +20,7 @@ function validPair(owner, repo) {
   return { owner, repo: name, issue: null };
 }
 
-// Accepts owner/name, a github.com repo URL, or a github.com issue URL.
+// Accepts owner/name, owner/name#123, a github.com repo URL, or a github.com issue URL.
 export function parseRepo(input) {
   if (typeof input !== 'string') return null;
   const raw = input.trim();
@@ -30,9 +30,10 @@ export function parseRepo(input) {
   const looksLikeUrl = hasScheme || /^(www\.)?github\.com\//i.test(raw);
 
   if (!looksLikeUrl) {
-    const match = /^([^/]+)\/([^/]+)$/.exec(raw);
+    const match = /^([^/]+)\/([^/#]+)(?:(?:#|\/issues\/)([1-9]\d*))?$/.exec(raw);
     if (!match) return null;
-    return validPair(match[1], match[2]);
+    const short = validPair(match[1], match[2]);
+    return short && match[3] ? { ...short, issue: Number(match[3]) } : short;
   }
 
   let url;
@@ -90,13 +91,23 @@ const FORM_HEADINGS = [
   'check for existing issues', 'describe the bug / provide steps to reproduce it',
 ].join('|');
 
+// Go's issue forms, old and new, open with the version and the whole `go env` output. That fills the
+// 300 characters we compare, so unrelated reports looked the same. Start at "What did you do?" instead.
+const GO_FORM = /#{1,6} (?:Go version go version|What version of Go are you using).*?#{1,6} What did you do\??/i;
+
 // Many projects use an issue form. Its headings, tick boxes and links say nothing about the bug.
 export function reportText(body) {
   return collapse(collapse(body)
     .replace(/<!--.*?-->/g, ' ')
+    .replace(GO_FORM, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)|<img[^>]*>|https?:\/\/\S+/g, ' ')
     .replace(/- \[[ xX]\] [^-#]*/g, ' ')
     .replace(new RegExp(`#{1,6} (${FORM_HEADINGS})`, 'gi'), ' '));
+}
+
+function waitText(seconds) {
+  if (seconds <= 90) return 'about a minute';
+  return `about ${Math.ceil(seconds / 60)} minutes`;
 }
 
 async function failureMessage(res) {
@@ -117,16 +128,18 @@ async function failureMessage(res) {
 
   if (limited) {
     if (Number.isFinite(reset) && reset > 0) {
-      const when = new Date(reset * 1000).toUTCString();
-      return `GitHub rate limit reached. The limit resets at ${when}. Wait until then or try a built-in project.`;
+      return `GitHub rate limit reached. Try again in ${waitText(reset - Date.now() / 1000)}, or try a built-in project.`;
     }
     if (Number.isFinite(retryAfter) && retryAfter > 0) {
-      return `GitHub rate limit reached. Try again in ${Math.ceil(retryAfter / 60)} minutes or try a built-in project.`;
+      return `GitHub rate limit reached. Try again in ${waitText(retryAfter)}, or try a built-in project.`;
     }
     return 'GitHub rate limit reached. Wait a few minutes and try again, or try a built-in project.';
   }
   if (status === 404 || status === 422) {
     return 'Not found on GitHub. Check the owner, repository and issue number. The repository may also be private.';
+  }
+  if (status === 410) {
+    return 'That issue is not available. It was deleted, or the project does not use GitHub Issues.';
   }
   if (status === 401 || status === 403) {
     return 'GitHub refused the request. The repository may be private, or try again later.';
@@ -266,4 +279,14 @@ async function searchFixedBugs(ref, onProgress, { title = '', before = null, tok
     bugs.push([`#${item.number}`, collapse(item.title), reportText(item.body).slice(0, 300), resolved, []]);
   }
   return bugs;
+}
+
+export function noFixedBugsText(ref, before) {
+  const name = `${ref.owner}/${ref.repo}`;
+  const day = before ? new Date(before) : null;
+  if (day && !Number.isNaN(day.getTime())) {
+    const date = day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return `${name} had no issues marked as fixed before this report was filed on ${date}, so there is nothing to compare. Try a newer issue.`;
+  }
+  return `No closed issues marked as completed were found in ${name}. Try another repository, or check that its fixed issues are closed as completed.`;
 }

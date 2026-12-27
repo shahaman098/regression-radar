@@ -1,6 +1,6 @@
 import { textOf, scoreAll, buildKeywordIndex, keywordScores, rank, verdict, closestForNone, CLOSEST_TEXT, countBefore } from './search.js';
 import { sentences, sharedWords } from './evidence.js';
-import { parseRepo, fetchIssue, fetchFixedBugs, reportText, searchWords, checkLink, parseCheckLink } from './github.js';
+import { parseRepo, fetchIssue, fetchFixedBugs, reportText, searchWords, checkLink, parseCheckLink, noFixedBugsText } from './github.js';
 import { embed } from './model.js';
 import { releaseCheck, releaseText } from './release.js';
 import {
@@ -747,7 +747,7 @@ async function findFixedBugs(ref, id, title, before) {
     setSearchingProgress(38 + Math.min(10, progress.page * 2), text);
   }, { title, before });
   if (!rows.length) {
-    throw new Error(`No closed issues marked as completed were found in ${ref.owner}/${ref.repo}. Try another repository, or check that its fixed issues are closed as completed.`);
+    throw new Error(noFixedBugsText(ref, before));
   }
   return rows;
 }
@@ -840,7 +840,7 @@ async function runCheck({ scroll = false } = {}) {
   newReport = {
     ...newReport,
     title,
-    body,
+    body: ref ? reportText(body) : body,
     date: exampleFiled || issueCreatedAt || todayIso(),
   };
   updateSearchingReport(newReport);
@@ -898,7 +898,7 @@ async function runCheck({ scroll = false } = {}) {
       bugs = filtered.bugs;
       vectors = filtered.vectors;
       if (!bugs.length) {
-        showError(id, `No closed issues marked as completed were found in ${ref.owner}/${ref.repo}. Try another repository, or check that its fixed issues are closed as completed.`);
+        showError(id, noFixedBugsText(ref, issueCreatedAt));
         return;
       }
       issueUrl = `https://github.com/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}/issues/`;
@@ -945,7 +945,7 @@ async function runCheck({ scroll = false } = {}) {
       const topBug = top3[0].bug;
       evidence = await bestEvidence(
         id,
-        { title, body },
+        report,
         { title: topBug[1] ?? '', body: topBug[2] ?? '' }
       );
       if (id !== runId) return;

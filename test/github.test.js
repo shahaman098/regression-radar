@@ -210,8 +210,8 @@ test('a 422 answer is reported as not found', async (t) => {
   );
 });
 
-test('rate limit responses say when the limit resets', async (t) => {
-  const reset = Math.floor(Date.UTC(2026, 11, 27, 15, 30, 0) / 1000);
+test('rate limit responses say how long to wait', async (t) => {
+  const reset = Math.floor(Date.now() / 1000) + 30 * 60;
   const headers = {
     get(name) {
       const key = String(name).toLowerCase();
@@ -231,8 +231,7 @@ test('rate limit responses say when the limit resets', async (t) => {
     fetchIssue({ owner: 'owner', repo: 'name', issue: 1 }),
     (error) => {
       assert.match(error.message, /rate limit/i);
-      assert.match(error.message, /resets at/i);
-      assert.ok(error.message.includes(new Date(reset * 1000).toUTCString()));
+      assert.match(error.message, /in about 30 minutes/i);
       return true;
     }
   );
@@ -273,4 +272,19 @@ test('a dropped connection is tried once more before giving up', async (t) => {
   });
   assert.equal((await fetchIssue({ owner: 'owner', repo: 'name', issue: 1 })).title, 'Back again');
   assert.equal(calls, 2);
+});
+
+test('parseRepo accepts the short issue forms GitHub shows', () => {
+  const want = { owner: 'owner', repo: 'name', issue: 42 };
+  assert.deepEqual(parseRepo('owner/name#42'), want);
+  assert.deepEqual(parseRepo('owner/name/issues/42'), want);
+  for (const bad of ['owner/name#', 'owner/name#0', 'owner/name#x', 'owner/name/pull/42']) assert.equal(parseRepo(bad), null);
+});
+
+test('reportText skips the version and go env block in both Go issue forms', () => {
+  const now = "### Go version\n\ngo version go1.27.5 netbsd/amd64\n\n### Output of `go env` in your module/workspace:\n\n```shell\nAR='ar'\n```\n\n### What did you do?\n\nCalled net.Interfaces().";
+  const old = '### What version of Go are you using (`go version`)?\n\n<pre>\n$ go version\n</pre>\n\n### What operating system and processor architecture are you using (`go env`)?\n\nGOOS=linux\n\n### What did you do?\n\nCalled net.Interfaces().';
+  assert.equal(reportText(now), 'Called net.Interfaces().');
+  assert.equal(reportText(old), 'Called net.Interfaces().');
+  assert.equal(reportText('Go version go1.27 panics'), 'Go version go1.27 panics');
 });

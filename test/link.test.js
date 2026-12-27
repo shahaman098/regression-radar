@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkLink, parseCheckLink, fetchFixedBugs } from '../src/github.js';
+import { checkLink, parseCheckLink, fetchFixedBugs, fetchIssue, noFixedBugsText } from '../src/github.js';
 
 const page = 'https://shahaman098.github.io/regression-radar/?x=1#proof';
 const ref = { owner: 'sveltejs', repo: 'svelte', issue: 18375 };
@@ -46,4 +46,17 @@ test('a repository that does not exist is still reported as not found', async (t
   t.after(() => { globalThis.fetch = original; });
   globalThis.fetch = async (url) => ({ ok: false, status: url.includes('/search/') ? 422 : 404, headers: new Headers(), json: async () => ({}) });
   await assert.rejects(fetchFixedBugs({ owner: 'no', repo: 'such' }, undefined, { title: 'x crash' }), /Not found on GitHub/);
+});
+
+test('an old issue is told that nothing was fixed before it', () => {
+  const repo = { owner: 'microsoft', repo: 'vscode' };
+  assert.match(noFixedBugsText(repo, '2015-10-14T10:00:00Z'), /before this report was filed on 14 October 2015/);
+  assert.match(noFixedBugsText(repo, null), /No closed issues marked as completed/);
+});
+
+test('a project without GitHub Issues gets a plain answer, not "try again"', async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  globalThis.fetch = async () => ({ ok: false, status: 410, headers: new Headers(), json: async () => ({ message: 'Issues are disabled for this repo' }) });
+  await assert.rejects(fetchIssue({ owner: 'torvalds', repo: 'linux', issue: 1 }), /does not use GitHub Issues/);
 });
