@@ -93,15 +93,28 @@ const FORM_HEADINGS = [
   'check for existing issues', 'describe the bug / provide steps to reproduce it',
 ].join('|');
 
-// Go's issue forms, old and new, open with the version and the whole `go env` output. That fills the
-// 300 characters we compare, so unrelated reports looked the same. Start at "What did you do?" instead.
-const GO_FORM = /#{1,6} (?:Go version go version|What version of Go are you using).*?#{1,6} What did you do\??/i;
+// Some issue forms open with a checklist, versions or settings. That fills the 300 characters we compare,
+// so unrelated reports looked the same. Skip to the part where the bug is described.
+const FORM_OPENINGS = [
+  // Go, old and new form
+  ['Go version go version|What version of Go are you using', 'What did you do\\??'],
+  // Node.js
+  ['Version', 'What steps will reproduce the bug\\?'],
+  // LangChain
+  ['Submission checklist|Checked other resources', 'Description'],
+  // TensorFlow
+  ['Issue type', 'Current behavior\\?'],
+  // Electron
+  ['Preflight Checklist', '(?:Expected Behavior|Problem Description)'],
+  // Flutter's infrastructure form
+  ['Help us understand the severity of this issue', 'What do you need help with'],
+].map(([first, bug]) => new RegExp(`^ ?#{1,6} (?:${first}).*?#{1,6} ${bug}(?= |$)`, 'i'));
 
 // Many projects use an issue form. Its headings, tick boxes and links say nothing about the bug.
 export function reportText(body) {
-  return collapse(collapse(body)
-    .replace(/<!--.*?-->/g, ' ')
-    .replace(GO_FORM, ' ')
+  let text = collapse(collapse(body).replace(/<!--.*?-->/g, ' '));
+  for (const opening of FORM_OPENINGS) text = text.replace(opening, ' ');
+  return collapse(text
     .replace(/!\[[^\]]*\]\([^)]*\)|<img[^>]*>|https?:\/\/\S+/g, ' ')
     .replace(/- \[[ xX]\] [^-#]*/g, ' ')
     .replace(new RegExp(`#{1,6} (${FORM_HEADINGS})`, 'gi'), ' '));

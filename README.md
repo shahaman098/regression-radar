@@ -172,7 +172,7 @@ python3 -m http.server 8000   # keeps running; open http://localhost:8000
 | [`index-data/`](index-data) | The six built-in Apache projects and the examples |
 | [`action/`](action) | The GitHub Action |
 | [`model/`](model) | Training, evaluation and every test result |
-| [`test/`](test) | 92 tests |
+| [`test/`](test) | 93 tests |
 
 <details>
 <summary><b>Repeat the training and the tests</b></summary>

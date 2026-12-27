@@ -299,3 +299,16 @@ test('a slow GitHub reply is called slow and is not asked for twice', async (t) 
     assert.equal(calls, 1);
   }
 });
+
+test('reportText skips checklists and settings at the top of known issue forms', () => {
+  const forms = [
+    '### Version\n\nv28.0.0\n\n### Platform\n\nLinux x86_64\n\n### Subsystem\n\nfs\n\n### What steps will reproduce the bug?\n\nThe watcher stops.',
+    '### Submission checklist\n\n- [x] This is a bug\n\n### Package (Required)\n\n- [x] langchain\n\n### Description\n\nThe watcher stops.',
+    '### Issue type\n\nBug\n\n### Python version\n\n3.12\n\n### Current behavior?\n\nThe watcher stops.',
+    '### Preflight Checklist\n\n- [x] I have searched\n\n### Electron Version\n\n45.0.0\n\n### Expected Behavior\n\nThe watcher stops.',
+    '### Help us understand the severity of this issue\n\n- [x] nice-to-have\n\n### What do you need help with\n\nThe watcher stops.',
+  ];
+  for (const body of forms) assert.equal(reportText(body), 'The watcher stops.');
+  // A form without the later heading keeps its text.
+  assert.match(reportText('### Version\n\nv28 crashes on start'), /v28 crashes on start/);
+});
