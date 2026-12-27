@@ -102,7 +102,7 @@ To repeat the training and the test, see the first lines of the files in [model/
 
 ## What was built when
 
-Built by one person for ForgeHacks, 20 to 27 December 2026. The first version, that same week, was a Jira app. It needed an account to try and depended on an outside AI service, so this version replaced it with a public website and a model we trained. The version rules come from the first one, which is still in the git history. AI coding tools (Claude Code, and OpenCode with DeepSeek) were used to write the code.
+Built by one person for ForgeHacks, 22 to 27 December 2026. The first version, that same week, was a Jira app. It needed an account to try and depended on an outside AI service, so this version replaced it with a public website and a model we trained. The version rules come from the first one, which is still in the git history. AI coding tools (Claude Code, and OpenCode with DeepSeek) were used to write the code.
 
 Bug reports come from the public [Apache issue tracker](https://issues.apache.org/jira). This project is not affiliated with the Apache Software Foundation.
 

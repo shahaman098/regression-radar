@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c9bcfb'/%3E%3Cpath d='M7 9c12 0 6 14 18 14' fill='none' stroke='%23e0402a' stroke-width='4'/%3E%3C/svg%3E">
+  <meta property="og:title" content="Regression Radar: stop fixing the same bug twice">
+  <meta property="og:description" content="Paste a bug report and find out whether the project already fixed that bug once. Runs in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shahaman098.github.io/regression-radar/">
+  <meta property="og:image" content="https://shahaman098.github.io/regression-radar/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Regression Radar</title>
   <meta name="description" content="Paste a bug report and find out whether the project already fixed that bug once. Runs in your browser.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,7 +147,7 @@
         <div class="field" id="any-repo-field" hidden>
           <label for="repo-input">Repository or issue link</label>
           <input id="repo-input" name="repo" type="text" autocomplete="off" spellcheck="false" aria-describedby="repo-hint repo-status" placeholder="owner/name or github.com/owner/name/issues/123">
-          <p id="repo-hint" class="hint">Searches GitHub for fixed issues like yours, then ranks up to 300 on your device. About half a minute.</p>
+          <p id="repo-hint" class="hint">Searches GitHub for fixed issues like yours, then ranks up to 300 on your device. Usually under half a minute.</p>
           <p id="repo-status" class="status" aria-live="polite"></p>
         </div>
 
