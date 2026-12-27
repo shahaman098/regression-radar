@@ -1,0 +1,1923 @@
+{
+ "measured": "2026-12-27",
+ "what": "Time from opening an issue to the time it was last closed (as a duplicate of an earlier fix).",
+ "all": {
+  "issues": 234,
+  "medianHours": 3.5,
+  "quarterWaitedAtLeastDays": 0.9,
+  "over1Day": 54,
+  "over1Week": 17,
+  "over30Days": 12,
+  "medianComments": 2.0
+ },
+ "closedByPeople": {
+  "issues": 234,
+  "medianHours": 3.5,
+  "quarterWaitedAtLeastDays": 0.9,
+  "over1Day": 54,
+  "over1Week": 17,
+  "over30Days": 12,
+  "medianComments": 2.0
+ },
+ "foundInTop3": {
+  "issues": 110,
+  "medianHours": 2.5,
+  "quarterWaitedAtLeastDays": 0.9,
+  "over1Day": 26,
+  "over1Week": 10,
+  "over30Days": 7,
+  "medianComments": 2.0
+ },
+ "foundFirst": {
+  "issues": 84,
+  "medianHours": 2.0,
+  "quarterWaitedAtLeastDays": 1.1,
+  "over1Day": 21,
+  "over1Week": 8,
+  "over30Days": 6,
+  "medianComments": 2.0
+ },
+ "notFound": {
+  "issues": 124,
+  "medianHours": 4.5,
+  "quarterWaitedAtLeastDays": 0.8,
+  "over1Day": 28,
+  "over1Week": 7,
+  "over30Days": 5,
+  "medianComments": 2.0
+ },
+ "rows": [
+  {
+   "project": "godotengine/godot",
+   "key": "#103307",
+   "hours": 2.6,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#109862",
+   "hours": 3.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#126164",
+   "hours": 11.6,
+   "comments": 4,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#114112",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#112463",
+   "hours": 2.2,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102135",
+   "hours": 0.4,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#118297",
+   "hours": 14.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#114127",
+   "hours": 0.1,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#114728",
+   "hours": 4.4,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#35610",
+   "hours": 58651.3,
+   "comments": 7,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#103034",
+   "hours": 1.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#120931",
+   "hours": 3.3,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#111768",
+   "hours": 14.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#109705",
+   "hours": 25.1,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#120162",
+   "hours": 19.7,
+   "comments": 11,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#120348",
+   "hours": 0.3,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#101637",
+   "hours": 0.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102367",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#117365",
+   "hours": 32.3,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#68955",
+   "hours": 33262.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#112910",
+   "hours": 2.5,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#101402",
+   "hours": 0.1,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#107899",
+   "hours": 40.2,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#118555",
+   "hours": 29.8,
+   "comments": 5,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#109229",
+   "hours": 46.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#106534",
+   "hours": 1.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#114371",
+   "hours": 62.9,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#123830",
+   "hours": 19.8,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#113663",
+   "hours": 5.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#114070",
+   "hours": 0.1,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#119224",
+   "hours": 0.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#107387",
+   "hours": 7.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#104720",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102233",
+   "hours": 0.3,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102284",
+   "hours": 22.7,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102111",
+   "hours": 0.5,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#113046",
+   "hours": 1.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102498",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#110072",
+   "hours": 40.7,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#102190",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#117486",
+   "hours": 1339.4,
+   "comments": 14,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#100744",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#103207",
+   "hours": 511.1,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#104751",
+   "hours": 46.8,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#103289",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#113930",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#101668",
+   "hours": 1.8,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#107908",
+   "hours": 0.3,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#106246",
+   "hours": 65.0,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#122189",
+   "hours": 0.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#116096",
+   "hours": 0.9,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#108106",
+   "hours": 19.7,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#120146",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#124324",
+   "hours": 97.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#115824",
+   "hours": 56.9,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#108925",
+   "hours": 122.7,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#111450",
+   "hours": 0.1,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#118828",
+   "hours": 6.5,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#123151",
+   "hours": 3.8,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "godotengine/godot",
+   "key": "#99641",
+   "hours": 454.8,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#161586",
+   "hours": 15.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#190783",
+   "hours": 7.8,
+   "comments": 7,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#179765",
+   "hours": 19.7,
+   "comments": 9,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#170139",
+   "hours": 1.2,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#152640",
+   "hours": 7.5,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#171089",
+   "hours": 0.2,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#190795",
+   "hours": 5.5,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#191011",
+   "hours": 6.6,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#151864",
+   "hours": 30.7,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#165153",
+   "hours": 1.0,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#146904",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#143229",
+   "hours": 0.7,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#139498",
+   "hours": 0.9,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#190066",
+   "hours": 6.5,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#160720",
+   "hours": 0.5,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#189799",
+   "hours": 7.8,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#188822",
+   "hours": 0.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#199913",
+   "hours": 11.7,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148525",
+   "hours": 58.6,
+   "comments": 10,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#190969",
+   "hours": 88.2,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#150575",
+   "hours": 1.4,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#147086",
+   "hours": 56.0,
+   "comments": 13,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#154618",
+   "hours": 16.3,
+   "comments": 13,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#170495",
+   "hours": 0.7,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#189318",
+   "hours": 0.1,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#171582",
+   "hours": 46.8,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#142686",
+   "hours": 1.8,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#169202",
+   "hours": 4.5,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#152394",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#189594",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#159919",
+   "hours": 8049.4,
+   "comments": 9,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148545",
+   "hours": 4.6,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148616",
+   "hours": 21.0,
+   "comments": 8,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#179769",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#190996",
+   "hours": 12.0,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#170408",
+   "hours": 6.8,
+   "comments": 3,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#167468",
+   "hours": 22.7,
+   "comments": 3,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#162865",
+   "hours": 0.3,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#179761",
+   "hours": 19.9,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#177913",
+   "hours": 13.6,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#176209",
+   "hours": 0.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#146665",
+   "hours": 265.3,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#165212",
+   "hours": 130.1,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#191013",
+   "hours": 6.3,
+   "comments": 5,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#142897",
+   "hours": 8.1,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#144851",
+   "hours": 53.9,
+   "comments": 5,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#188129",
+   "hours": 0.3,
+   "comments": 10,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148391",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#191319",
+   "hours": 36.4,
+   "comments": 5,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148437",
+   "hours": 4.7,
+   "comments": 5,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#174990",
+   "hours": 14.7,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#187494",
+   "hours": 0.2,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#175859",
+   "hours": 2.6,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#147690",
+   "hours": 0.5,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#155430",
+   "hours": 6.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#158970",
+   "hours": 1.2,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#147081",
+   "hours": 57.8,
+   "comments": 7,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#189856",
+   "hours": 0.5,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#148372",
+   "hours": 1.7,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "home-assistant/core",
+   "key": "#160706",
+   "hours": 0.5,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#148989",
+   "hours": 1.9,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#148796",
+   "hours": 0.5,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#133824",
+   "hours": 0.8,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#147757",
+   "hours": 2.4,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#145044",
+   "hours": 19.9,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#159333",
+   "hours": 0.8,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#149184",
+   "hours": 19.9,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#140041",
+   "hours": 0.0,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#145579",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#151826",
+   "hours": 19.1,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#145767",
+   "hours": 0.6,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#144163",
+   "hours": 451.2,
+   "comments": 8,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#143501",
+   "hours": 3.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#140888",
+   "hours": 0.4,
+   "comments": 0,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#144981",
+   "hours": 27.2,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#144849",
+   "hours": 0.7,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#156180",
+   "hours": 0.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#159320",
+   "hours": 1.3,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#165306",
+   "hours": 3.2,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#148318",
+   "hours": 3.1,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#158805",
+   "hours": 3081.8,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#141479",
+   "hours": 1.2,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#159321",
+   "hours": 0.9,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#147759",
+   "hours": 2.4,
+   "comments": 4,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#119454",
+   "hours": 17123.7,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#158830",
+   "hours": 3.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#134542",
+   "hours": 1.5,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#139544",
+   "hours": 0.2,
+   "comments": 3,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#142249",
+   "hours": 2.7,
+   "comments": 6,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#144736",
+   "hours": 1.3,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#154365",
+   "hours": 0.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#134168",
+   "hours": 0.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#159327",
+   "hours": 0.4,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#159184",
+   "hours": 17.1,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#166416",
+   "hours": 10.3,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#143862",
+   "hours": 3.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135565",
+   "hours": 2.8,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#140555",
+   "hours": 0.3,
+   "comments": 5,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135566",
+   "hours": 2.8,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#145715",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#133917",
+   "hours": 2.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135312",
+   "hours": 0.3,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#164437",
+   "hours": 0.4,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135305",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#153989",
+   "hours": 3723.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#117463",
+   "hours": 15908.8,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#151658",
+   "hours": 1.6,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#133915",
+   "hours": 2.5,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135547",
+   "hours": 8.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#148031",
+   "hours": 1.0,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#133800",
+   "hours": 0.1,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#140421",
+   "hours": 55.3,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#140778",
+   "hours": 40.7,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#145919",
+   "hours": 0.3,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#135545",
+   "hours": 8.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#143510",
+   "hours": 12.3,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#163023",
+   "hours": 948.2,
+   "comments": 3,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#161021",
+   "hours": 22.5,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#133907",
+   "hours": 25.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "rust-lang/rust",
+   "key": "#137453",
+   "hours": 2071.6,
+   "comments": 7,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#61398",
+   "hours": 78.5,
+   "comments": 11,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#62476",
+   "hours": 11.5,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#63663",
+   "hours": 4.7,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#62664",
+   "hours": 1.5,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#63564",
+   "hours": 0.1,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#63651",
+   "hours": 1.8,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "microsoft/TypeScript",
+   "key": "#62959",
+   "hours": 12.8,
+   "comments": 5,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "withastro/astro",
+   "key": "#13665",
+   "hours": 8.0,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "withastro/astro",
+   "key": "#13132",
+   "hours": 6.4,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "withastro/astro",
+   "key": "#14141",
+   "hours": 22.7,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "withastro/astro",
+   "key": "#14498",
+   "hours": 7.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "withastro/astro",
+   "key": "#13110",
+   "hours": 4800.8,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12794",
+   "hours": 36.0,
+   "comments": 6,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11965",
+   "hours": 0.6,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11344",
+   "hours": 50.4,
+   "comments": 12,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12942",
+   "hours": 0.1,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11601",
+   "hours": 0.5,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#13420",
+   "hours": 45.7,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12755",
+   "hours": 8.4,
+   "comments": 0,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11916",
+   "hours": 43.7,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12149",
+   "hours": 28.7,
+   "comments": 0,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11868",
+   "hours": 4.1,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11827",
+   "hours": 4257.5,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11401",
+   "hours": 174.4,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11847",
+   "hours": 1.8,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11779",
+   "hours": 4.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12132",
+   "hours": 0.4,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11542",
+   "hours": 25.8,
+   "comments": 0,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#11639",
+   "hours": 8.8,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12256",
+   "hours": 5.8,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12220",
+   "hours": 0.9,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#12164",
+   "hours": 108.3,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pydantic/pydantic",
+   "key": "#13009",
+   "hours": 10.4,
+   "comments": 0,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#30738",
+   "hours": 0.1,
+   "comments": 0,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#29662",
+   "hours": 40.7,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#31741",
+   "hours": 8.3,
+   "comments": 0,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#28303",
+   "hours": 0.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#28367",
+   "hours": 15.2,
+   "comments": 2,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#29318",
+   "hours": 0.1,
+   "comments": 2,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#30192",
+   "hours": 0.3,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#36169",
+   "hours": 0.8,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#30867",
+   "hours": 10.3,
+   "comments": 2,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#31488",
+   "hours": 46.1,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "denoland/deno",
+   "key": "#30589",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "tauri-apps/tauri",
+   "key": "#14063",
+   "hours": 8.4,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "tauri-apps/tauri",
+   "key": "#13155",
+   "hours": 1.6,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "tauri-apps/tauri",
+   "key": "#12952",
+   "hours": 26.7,
+   "comments": 1,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "tauri-apps/tauri",
+   "key": "#13147",
+   "hours": 0.8,
+   "comments": 4,
+   "top3": true,
+   "first": true
+  },
+  {
+   "project": "tauri-apps/tauri",
+   "key": "#14859",
+   "hours": 0.2,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "key": "#66017",
+   "hours": 0.6,
+   "comments": 4,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "key": "#61906",
+   "hours": 41.0,
+   "comments": 3,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "key": "#61663",
+   "hours": 22.1,
+   "comments": 5,
+   "top3": true,
+   "first": false
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "key": "#66054",
+   "hours": 1.9,
+   "comments": 1,
+   "top3": false,
+   "first": false
+  },
+  {
+   "project": "pandas-dev/pandas",
+   "key": "#65804",
+   "hours": 1.1,
+   "comments": 1,
+   "top3": true,
+   "first": false
+  }
+ ]
+}

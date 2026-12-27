@@ -1,6 +1,6 @@
 # Regression Radar
 
-**Has this bug been fixed before?** Paste a bug report and find out, in your browser.
+**Stop fixing the same bug twice.** Paste a new bug report, see the earlier fix, and check whether your version should already have it.
 
 **[Try it](https://shahaman098.github.io/regression-radar/)**: no login, no key, no install.
 
@@ -8,16 +8,42 @@ In February 2026 someone reported a deadlock in a Hadoop YARN test, [YARN-11935]
 
 ## Who it is for
 
-People who sort incoming bugs on open-source projects. A large project has thousands of fixed bugs, and the new report rarely uses the old words. When nobody spots the earlier fix, someone investigates the same fault from the beginning.
+People who sort incoming bugs on open-source projects. A large project has thousands of fixed bugs, and the new report rarely uses the old words. When nobody spots the earlier fix, someone investigates the same fault from the beginning. In a [study of Eclipse and Mozilla](https://doi.org/10.1002/smr.2446), 43% and 21% of duplicate reports came in after the original was already resolved.
+
+The reporter waits too. Of the 234 repeats in our GitHub test, half were closed as a repeat within 3.5 hours, but 54 took more than a day and 17 more than a week ([dates](model/wait-results.json)). Those are only the repeats that somebody spotted.
+
+GitHub, Jira and Linear can also suggest duplicates. Regression Radar looks only at bugs that are already fixed, shows the matching sentences and, for the built-in Apache projects, checks whether your version should already have the fix.
 
 ## What it does
 
 1. You choose one of six Apache projects (29,719 fixed bugs), or any public GitHub repository.
 2. A small language model, running on your own device, compares the meaning of your report with every fixed bug (for GitHub, up to 300 of them). A keyword score is added, because error names and test names matter.
 3. You get the closest earlier fix, the pair of sentences that match best, and a plain statement of how often an answer that strong was right in our test.
-4. If you give a version, it says whether that version should already contain the fix. If it does, the fix may not have held.
+4. If you give a version, it says whether that version should already contain the fix. YARN-11935 was reported on 3.5.0, which already has the 2016 fix, so that fix may not have held. This works for the Apache projects only, because GitHub does not record which release holds a fix.
+5. You can copy a ready-written reply that links the two bugs. The site never posts anything.
 
 With the built-in projects, what you type stays in your browser. With a GitHub repository, its name and up to six words from your title go to GitHub's search, and nothing else you type is sent.
+
+## GitHub Action
+
+Add this to a repository as `.github/workflows/regression-radar.yml` and every new issue is checked by itself:
+
+```yaml
+name: Regression Radar
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: shahaman098/regression-radar@main
+```
+
+It writes what it found to the job summary, and comments on the issue only when the match is strong. Set `comment: "false"` to keep it silent. The model runs on the GitHub runner, so no key is needed. We ran the check on a real Svelte issue ([#18375](https://github.com/sveltejs/svelte/issues/18375)) without posting, and it named the right fix. It has not yet run inside GitHub Actions on a live repository.
 
 ## Does it work?
 
@@ -43,7 +69,8 @@ What this does and does not show:
 
 - **Ranking by meaning clearly beats keywords on GitHub.** In the top 3 it found 39 repeats that keywords missed and missed 8 that keywords found (sign test, p < 0.0001; 95% interval for the gain: 19 to 44). On Apache the same gain is likely but not proven (26 against 13, p = 0.053).
 - **Our own training mostly helps with first place** (84 against 68 on GitHub, p = 0.009). For the top 3 it made no clear difference.
-- **It still misses about half.** On GitHub the original was not among the fetched issues for 41 of 234 repeats, so no ranking could have found it.
+- **"GitHub's own order"** is its answer to the site's automatic query, followed by the newest fixes. A person who searches by hand may choose better words.
+- **It still misses about half** (124 of 234 are not in its top 3; GitHub's own order missed 194). On GitHub the original was not among the fetched issues for 41 of 234 repeats, so no ranking could have found it.
 - **A "strong match" was the exact bug Apache had linked in 21 of 51 cases**, in a mix of 169 repeats and 507 ordinary bugs. Reading the other 30, some look like the same fault returning with no link between them, such as YARN-11935 above, [NIFI-5796](https://issues.apache.org/jira/browse/NIFI-5796) and [IMPALA-8327](https://issues.apache.org/jira/browse/IMPALA-8327). They still count as wrong. Real projects have fewer repeats than this mix, so expect more false leads in daily use.
 - **The GitHub test was run twice.** The first run (72 against 51 for keywords) showed that the site often had not fetched the original at all. We changed how it asks GitHub, using 7 other projects, and measured again. The model and its settings stayed the same.
 

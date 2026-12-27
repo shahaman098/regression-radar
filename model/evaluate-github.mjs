@@ -38,7 +38,8 @@ for (const file of files) {
     const cosine = scoreAll(v, packed);
     const keyword = keywordScores(report, buildKeywordIndex(bugs));
     const place = (weight) => { const r = rank({ cosine, keyword, bugs, before: q.created, take: bugs.length, weight }).findIndex((x) => x.bug[0] === q.truth); return r < 0 ? null : r + 1; };
-    rows.push({ project, key: q.key, truth: q.truth, searched: bugs.length, inList: q.list.includes(q.truth), place: place(undefined), placeWordsOnly: place(1000), placeGitHub: q.byGitHub.indexOf(q.truth) + 1 || null });
+    // The list holds GitHub's search results in its own order, then the newest fixes.
+    rows.push({ project, key: q.key, truth: q.truth, searched: bugs.length, inList: q.list.includes(q.truth), place: place(undefined), placeWordsOnly: place(1000), placeGitHub: q.list.indexOf(q.truth) + 1 || null });
   }
   console.error(project, repeats.length);
 }
