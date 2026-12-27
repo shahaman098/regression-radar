@@ -1,5 +1,6 @@
 import { TRANSFORMERS_URL } from './model.js';
 import { sortIntoBatches, dimensionsOf, restoreBatch } from './batches.js';
+import { shareDownloads } from './downloads.js';
 
 let transformersPromise = null;
 let pipelinePromise = null;
@@ -17,13 +18,17 @@ function loadModel(onProgress) {
       env.allowLocalModels = true;
       env.allowRemoteModels = false;
       env.localModelPath = new URL('../', import.meta.url).pathname;
+      // The library asks for each file twice. Without this, a first visit downloads the 22 MB model twice.
+      const downloads = shareDownloads(env.fetch ?? globalThis.fetch.bind(globalThis));
+      env.fetch = downloads.fetch;
       const pipe = await pipeline('feature-extraction', 'web-model', {
         dtype: 'q8',
         progress_callback: (info) => {
           if (!info || typeof info !== 'object') return;
+          // Only the model is big enough to wait for. The small files would show 100% too early.
+          if (!String(info.file || '').endsWith('.onnx')) return;
           let progress = Number(info.progress);
           if (!Number.isFinite(progress)) progress = null;
-          else if (progress > 0 && progress <= 1) progress = progress * 100;
           onProgress({
             phase: 'load',
             progress,
@@ -31,6 +36,7 @@ function loadModel(onProgress) {
           });
         },
       });
+      downloads.clear();
       modelReady = true;
       return pipe;
     })().catch((error) => {

@@ -530,7 +530,7 @@ function updateSavedNote(phase, percent) {
   button.hidden = phase !== 'ready';
   if (phase === 'ready') step.textContent = 'The AI model has loaded, so you can run the same search on your device.';
   else if (phase === 'failed') step.textContent = 'The AI model could not load, so live searches will not work. Check your connection and reload the page.';
-  else step.textContent = `Loading the AI model for live searches${isNumber(percent) ? `: ${percent}%` : '...'}`;
+  else step.textContent = `Loading the AI model for live searches (22 MB)${isNumber(percent) ? `: ${percent}%` : '...'}`;
 }
 
 async function warmModel(text) {
@@ -616,7 +616,7 @@ function modelProgress(id, message, kind) {
   if (message.phase === 'load') {
     if (isNumber(message.progress)) {
       const percent = Math.max(0, Math.min(100, Math.round(message.progress)));
-      const text = `Loading the AI model: ${percent}%`;
+      const text = `Loading the AI model (22 MB, kept for your next visit): ${percent}%`;
       setStatus(id, text);
       setSearchingProgress(percent * 0.25, text);
     } else {
