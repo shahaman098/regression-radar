@@ -90,7 +90,7 @@ const App = () => {
       {next}
       {openRows.length > 0 && (
         <Box>
-          <Heading size="small">Open now: likely regressions</Heading>
+          <Heading size="small">Open now: may be back after a fix</Heading>
           <DynamicTable head={openHead} rows={openRows} rowsPerPage={5} />
         </Box>
       )}

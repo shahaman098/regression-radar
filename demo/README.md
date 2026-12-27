@@ -15,6 +15,6 @@ CASSANDRA-21559's own description says it is a regression of CASSANDRA-21113.
 
 On the demo site the project is named "Open source database (replayed)" and `org.apache.cassandra.` is cut from issue titles, because the hackathon rules keep third-party trademarks out of the video.
 
-Two fields are ours, not Apache's: the live bug's short description, and its affected version (4.0.21). Apache left that field empty, but the ticket says the CASSANDRA-21113 change caused it, and that change first shipped in 4.0.21.
+In the video the bug is reworded: its title, description and affected version are ours, written to describe the same leak in other words. In the version filed under Apache's own title, the short description and the affected version (4.0.21) are ours. Apache left that field empty, but the ticket says the CASSANDRA-21113 change caused it, and that change first shipped in 4.0.21.
 
 Seeded issues are created and closed on the demo day, so their Jira resolution date is the seeding date. Radar uses the fix version's release date as the ship date. All seed issues are assigned to the one demo account; on a real team, "fixed by" names the engineer who fixed it.

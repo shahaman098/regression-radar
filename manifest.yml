@@ -1,4 +1,8 @@
 modules:
+  llm:
+    - key: compare-reports
+      model:
+        - claude
   jira:issuePanel:
     - key: regression-radar-panel
       resource: main
@@ -31,12 +35,13 @@ modules:
         When the user asks about an issue, call check-regression with its key, or with no key to use the issue the chat is open on.
         Lead with the verdict and the release line, then the earlier fix: its key, when it shipped, the release, who fixed it,
         and the evidence. If several earlier fixes are listed, say this area keeps breaking and list them with dates.
-        check-regression compares words only. If its verdict is "possible" or it finds nothing, also call compare-earlier-fixes,
-        read each fixed bug, and judge whether any describes the same fault in different words. Say clearly when a match is your
-        own reading of the two reports and not a word match, and quote the parts that agree.
+        Show the two quotes when aiComparison has them. If level is "possible" or "none" and the user doubts it, call
+        compare-earlier-fixes, read each fixed bug, and judge whether any describes the same fault in different words.
+        Say clearly when a match is your own reading, and quote the parts that agree.
         Only use what the actions return: never invent issues, dates, releases or people. It is fine to answer that there is no earlier fix.
         Call report-regression only when the user asks you to link the issues, post the evidence or notify the original fixer,
-        and pass the earlier fix you named as earlierIssueKey. Then confirm exactly what the action says was done.
+        and pass the earlier fix you named as earlierIssueKey. If check-regression did not name that fix itself, also pass a short
+        exact quote from each report; the app refuses a quote that is not really there. Then confirm exactly what the action says was done.
       conversationStarters:
         - Is this bug a regression?
         - Who fixed this last time?
@@ -65,8 +70,8 @@ modules:
       function: rovo-candidates
       actionVerb: GET
       description: |
-        Return the bug's text and up to 40 fixed bugs from the same project that share a word with it, so you can compare
-        what they mean. Use it when check-regression finds no match or only a possible one.
+        Return the bug's text and up to 60 fixed bugs from the same project, so you can compare what they mean.
+        Use it when the user doubts the result of check-regression.
       inputs:
         issueKey:
           title: Issue key
@@ -94,6 +99,21 @@ modules:
           required: false
           description: The key of the earlier fix to link. Pass it whenever you told the user
             which earlier fix this is, above all when you matched it by meaning.
+        newQuote:
+          title: Quote from this issue
+          type: string
+          required: false
+          description: Words copied exactly from this issue that show the fault. Needed when you matched the fix yourself.
+        earlierQuote:
+          title: Quote from the earlier fix
+          type: string
+          required: false
+          description: Words copied exactly from the earlier issue that show the same fault. Needed when you matched the fix yourself.
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: One sentence naming the fault both reports describe.
   function:
     - key: resolver
       handler: index.handler

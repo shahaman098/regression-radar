@@ -1,0 +1,2783 @@
+[
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-25032",
+  "summary": "CatalogCompactionRunner is being executed in network thread",
+  "truth": "IGNITE-24844",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-24844"
+  },
+  "ai": {
+   "status": "match",
+   "key": "IGNITE-24844",
+   "reason": "Both describe catalog compaction running on and blocking a network thread.",
+   "newQuote": "CatalogCompactionRunner is being executed in network thread",
+   "earlierQuote": "Catalog compaction hangs and holds network thread"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "IGNITE-24844"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-16896",
+  "summary": "[Ignite 2.12.0] Long Executing Query",
+  "truth": "IGNITE-16629",
+  "fetched": true,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes SQL queries hanging and never returning under this cache configuration scenario."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-16690",
+  "summary": "System views for Data Structures are not registered in the right way",
+  "truth": "IGNITE-15549",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-15549"
+  },
+  "ai": {
+   "status": "match",
+   "key": "IGNITE-15549",
+   "reason": "Both describe DataStructures system views failing to register when the cluster runs with persistence enabled.",
+   "newQuote": "System views that were introduced by IGNITE-14368 are not registered in the right way.",
+   "earlierQuote": "System view for DataStructures is not registered when the cluster is started with PDS"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "IGNITE-15549"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-16628",
+  "summary": "Regression: Failed to parse query. Column \"_0__Z0.C3\" not found",
+  "truth": "IGNITE-15983",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "IGNITE-16277"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes a column-resolution failure for a subquery alias, and no earlier report describes that same fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IGNITE-16277"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-16049",
+  "summary": "Assertion error on SQL query splitting while dropping table",
+  "truth": "IGNITE-15698",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-15698"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report is an assertion failure in SQL query splitting during a concurrent table drop, whereas the earlier report describes a hang caused by an unhandled exception when a cache is destroyed."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IGNITE-15698"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-14900",
+  "summary": "Python \"Can not query binary type\" error on collections of objects",
+  "truth": "IGNITE-14705",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-14705"
+  },
+  "ai": {
+   "status": "match",
+   "key": "IGNITE-14705",
+   "reason": "Both reports describe the Python thin client failing to deserialize binary objects inside collection, array, or map fields.",
+   "newQuote": "When reading an object which has a CollectionObject field containing binary objects, the Python thin client fails to read the object",
+   "earlierQuote": "Collections of binary objects inside BinaryObject doesn't deserialize properly due to broken AnyDataObject.to_python"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "IGNITE-14705"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-13059",
+  "summary": "When I activate write-behind with RDBMS Ignite isn't starting",
+  "truth": "IGNITE-12805",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes an NPE in GridCacheUtils.affinityNode during startup with RDBMS write-behind enabled."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "repeat",
+  "bug": "IGNITE-12137",
+  "summary": "ODBC: Application hang when connecting to a starting single node",
+  "truth": "IGNITE-11671",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-11671"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes an ODBC connection hanging on its first query, while the earlier bug describes a thin client never receiving a handshake response, so they involve different client components and failure points."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IGNITE-11671"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29431",
+  "summary": "Change nexus staging deployment script",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns a deployment script producing duplicate Nexus deployments by sending modules individually, which is unrelated to any listed bug."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29405",
+  "summary": "Multi-JVM tests fail to parse java -version when JAVA_TOOL_OPTIONS is set",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug concerns parsing java -version output or handling JVM diagnostic lines before the version header."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29397",
+  "summary": "Cluster hangs/crashes on activation error",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-26585"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a failed cluster activation rollback that hangs or crashes and may delete persistent caches."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IGNITE-26585"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29388",
+  "summary": "ATOMIC FULL_SYNC cache operation may hang indefinitely during backup node leaving the cluster",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes an atomic cache operation future that never completes after a backup leaves mid-update, while none of the earlier reports describes the same near-response handling fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29383",
+  "summary": "Fix ZooKeeper discovery test suite startup failures",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns port collisions inside an embedded ZooKeeper test cluster, while the closest earlier report concerns tests depending on node TCP port ordering; these are different faults."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29369",
+  "summary": "Fix binary object rebuilding with immutable collections",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IGNITE-29199"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes a missing binary context during optimized unmarshalling of nested BinaryObject instances, while none of the earlier reports describes that same fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IGNITE-29199"
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29367",
+  "summary": "Fix BinaryObjectBuilder handling of optimized marshalling in collections and maps",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes BinaryObjectBuilder failing to read or rebuild collections and maps serialized with OptimizedMarshaller; the other binary-related bugs concern different components and failure modes."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IGNITE",
+  "kind": "ordinary",
+  "bug": "IGNITE-29361",
+  "summary": "Calcite. Performance drop with FragmentDescription",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "IGNITE-29294"
+  },
+  "ai": {
+   "status": "match",
+   "key": "IGNITE-29294",
+   "reason": "Both describe unnecessary packing of FragmentDescription on local requests causing a performance drop in request message processing.",
+   "newQuote": "Packaging and unpackaging of FragmentDescription, ColocationGroup has been move to other thread.",
+   "earlierQuote": "FragmentDescription is now packed for local requests too."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "IGNITE-29294"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-26597",
+  "summary": "Route reload drops all routes created from templatedRoute, while the reload reports success",
+  "truth": "CAMEL-25554",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes routes created from templatedRoute definitions being dropped on reload while the reload reports success."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-24940",
+  "summary": "camel-jbang/cli - autodetection of Kubernetes property placeholder functions (configmap:, secret:) stopped working in 4.22.1",
+  "truth": "CAMEL-24776",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CAMEL-24776"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CAMEL-24776",
+   "reason": "Both describe Camel JBang failing to auto-load camel-kubernetes, leaving Kubernetes property placeholders unresolved as literal strings.",
+   "newQuote": "In 4.22.1 the placeholder is left unresolved and the literal \"namespace/name/key\" string is used instead.",
+   "earlierQuote": "Camel JBang 4.22.0 run resolves {{secret:probe/user}} to the literal string probe/user when camel-kubernetes is not explicitly included."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CAMEL-24776"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-21665",
+  "summary": "camel-jbang - kubernetes plugin not deleting deployed integration",
+  "truth": "CAMEL-21625",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "CAMEL-21316"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CAMEL-21625",
+   "reason": "Both reports fail while resolving the OpenShift Kubernetes manifest YAML file under the target kubernetes folder with the same FileNotFoundException during Kubernetes cleanup/delete.",
+   "newQuote": "java.io.FileNotFoundException: Unable to resolve Kubernetes manifest file type `yml` in folder: .camel-jbang-run/my-routes/target/kubernetes",
+   "earlierQuote": "java.io.FileNotFoundException: Unable to resolve Kubernetes manifest file type `yml` in folder: .camel-jbang-run/timer-log/target/kubernetes"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CAMEL-21625"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-21124",
+  "summary": "camel-jbang - unable to load properties from application.properties",
+  "truth": "CAMEL-21004",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CAMEL-20939"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CAMEL-21004",
+   "reason": "Both reports describe camel-jbang export ignoring values from application.properties and failing with the same missing-runtime error.",
+   "newQuote": "The runtime option must be specified",
+   "earlierQuote": "export does not use runtime from application.properties"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CAMEL-21004"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-19759",
+  "summary": "performance: Camel is hanging up during shutdown",
+  "truth": "CAMEL-19487",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CAMEL-17544"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CAMEL-17544",
+   "reason": "Both reports describe the ServicePool stalling or hanging while Camel shuts down.",
+   "newQuote": "Under high load, Camel is taking a very long time to shutdown.",
+   "earlierQuote": "ServicePool.doStop still hangs during shutdown"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CAMEL-17544"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-17516",
+  "summary": "Environment variables takes precedence over route template parameter",
+  "truth": "CAMEL-16788",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier fixed bug describes environment variable precedence overriding a route template parameter set via TemplatedRouteBuilder."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-15543",
+  "summary": "Apache Camel File Append Not Working in Windows",
+  "truth": "CAMEL-14127",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes the file component's fileExist=Append option being ignored and overwriting the file; the closest, CAMEL-14533, concerns FTP/SFTP tempPrefix interaction, a different fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "repeat",
+  "bug": "CAMEL-15014",
+  "summary": "Failure in running Camel Spring project, when generated with archetypeVersion=3.2.0",
+  "truth": "CAMEL-14838",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "CAMEL-14493"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CAMEL-14838",
+   "reason": "Both reports fail at `mvn camel:run` because Camel tries to launch the OSGi Blueprint main instead of the standalone project main.",
+   "newQuote": "Cannot run OSGi Blueprint Main because camel-blueprint-main JAR is not available on classpath",
+   "earlierQuote": "maven camel:run fails about OSGi blueprint for standalone mode"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CAMEL-14838"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28890",
+  "summary": "camel-core - java() of the bean factory DSL uses the removed joor language, and a stale joor model is in the catalog",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CAMEL-28649"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a faulty script-language setting or stale language model in the bean factory DSL."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CAMEL-28649"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28886",
+  "summary": "camel-xpath - an xpath inside a split works on each part as its own document, so a relative path finds nothing",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CAMEL-28827"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier report concerns incorrect namespace-prefix guidance from the camel-jbang-mcp evaluation tool, not XPath evaluation inside a Split treating an element as a separate document."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CAMEL-28827"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28879",
+  "summary": "camel-pqc - rotating a key generates the new key with the default parameter set instead of the set of the old key",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes key rotation in camel-pqc replacing a key's parameter set with the algorithm default."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28877",
+  "summary": "camel-gson - unmarshal reads a stream without the charset of the exchange",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes camel-gson's unmarshal ignoring the exchange charset; the closest charset-related report concerns camel-velocity's include charset, a different component and fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28875",
+  "summary": "camel-fastjson, camel-grok, camel-gson, camel-snakeyaml - unmarshal does not close the InputStream converted from the body",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the data formats failing to close a type-converted InputStream during unmarshal; the QuickFix stream leak is in a different component and code path."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28874",
+  "summary": "camel-file - GenericFileConverter does not close the Reader that it opens for a file with a charset",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CAMEL-28867"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new bug is in GenericFileConverter, which fails to close a Reader it opens for a charset-bearing GenericFile, whereas the earlier bug is in StaxConverter, which fails to close a FileInputStream when an XML reader is closed; these are di"
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CAMEL-28867"
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28873",
+  "summary": "camel-soap - SoapDataFormat does not close the InputStream that it converts the body to",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes SoapDataFormat leaving an InputStream unclosed during unmarshalling, whereas the earlier stream-closing bugs affect different components and code paths."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CAMEL",
+  "kind": "ordinary",
+  "bug": "CAMEL-28870",
+  "summary": "camel-jpa - an update or delete query of the producer fails with sharedEntityManager=true, as the query is created before the transaction",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the JPA producer creating its query before the transaction starts with sharedEntityManager=true."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-16709",
+  "summary": "SMB connection validation can return a closed connection; SESSION_SETUP then hangs until Timeout and fails with EOF",
+  "truth": "NIFI-16385",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier report concerns servers that do not support SMB2 ECHO, while this report concerns ECHO validation succeeding even though an already-closed connection is then reused for SESSION_SETUP."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-16393",
+  "summary": "SMB processors fail randomly with Isilon NAS",
+  "truth": "NIFI-16385",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16385"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier bug is specifically a failure when the server lacks SMB2 ECHO support for the connection health check, while the new report describes intermittent random errors suspected to come from reusing closed connections without identifyi"
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16385"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-16239",
+  "summary": "Processor: Wait 2.11 Issues",
+  "truth": "NIFI-16182",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "match",
+   "key": "NIFI-16182",
+   "reason": "Both describe the Wait processor's signal revision check failing with ConcurrentModificationException when revisions are raw byte arrays from a distributed cache.",
+   "newQuote": "signal was concurrently modified (expected revision [B@5098eddf, found [B@1614785)",
+   "earlierQuote": "Wait processor fails with ConcurrentModificationException when using Redis as the cache service"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "NIFI-16182"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-15955",
+  "summary": "Possible NiFi 2.9.0 bug: groovyx ExecuteGroovyScript fails when Failure Strategy = \"transfer to failure\"",
+  "truth": "NIFI-15840",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "NIFI-15840"
+  },
+  "ai": {
+   "status": "match",
+   "key": "NIFI-15840",
+   "reason": "Both report the same ExecuteGroovyScript failure when Failure Strategy is set to transfer to failure, raising FlowFileHandlingException and failing to properly transfer the FlowFile.",
+   "newQuote": "If Failure Strategy = \"transfer to failure\": commit fails even though the script transfers to REL_SUCCESS",
+   "earlierQuote": "ExecuteGroovyScript fails with \"Failure Strategy = transfer to failure\" in NiFi 2.9.0"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "NIFI-15840"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-15659",
+  "summary": "Embedded versioned process groups always show as a diff after modifying import",
+  "truth": "NIFI-15366",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-15016"
+  },
+  "ai": {
+   "status": "match",
+   "key": "NIFI-15366",
+   "reason": "Both describe nested/embedded versioned process groups being falsely reported as changed element-by-element after a change elsewhere in the flow.",
+   "newQuote": "any change to the flow seems to mark embedded versioned flows as \"new\", i.e. every processor/connection is listed as a change",
+   "earlierQuote": "the Dialog \"Version -> Show Local Changes\" shows a change for every single child PG canvas element"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "NIFI-15366"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-15500",
+  "summary": "Azure Blob access no longer works on 2.7.2",
+  "truth": "NIFI-15364",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes PutAzureBlobStorage_v12 failing to initialize reactor-netty's HttpClientSecure because of a Netty/QUIC classpath mismatch; the Azure reports concern other components or a different Windows class-loading failure."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-15384",
+  "summary": "ListAzureBlobStorage_v12 error",
+  "truth": "NIFI-15364",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "match",
+   "key": "NIFI-15348",
+   "reason": "Both reports describe Azure blob listing processors failing on the missing Netty QUIC class during listing.",
+   "newQuote": "Failed to perform listing on remote host due to java.lang.ExceptionInInitializerError: Exception java.lang.NoClassDefFoundError: io/netty/handler/codec/quic/Quic",
+   "earlierQuote": "ListAzureBlobStorage_v12[id=26ae763d-019b-1000-0fd2-798bce4bda17] Failed to perform listing on remote host due to java.lang.ClassNotFoundException: io.netty.handler.codec.quic.Quic"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "NIFI-15348"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "repeat",
+  "bug": "NIFI-13459",
+  "summary": "Update to 1.26.0 breaks some PutAzureDataLakeStorage functionality",
+  "truth": "NIFI-13181",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-9677"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report gives only an unspecified error from PutAzureDataLakeStorage, not the NoSuchMethodError with Service Principal described in the earlier report."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-9677"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16725",
+  "summary": "ConcurrentModificationException possible when reading Processor counters from status reports",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "NIFI-16623"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier bug is a single-threaded iterator invalidation in a test mock's property clearing, not concurrent readers seeing live processor counter data."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16623"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16720",
+  "summary": "Fix Remote Process Group creation when the authorization issue is cleared",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16487"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the same race in DtoFactory where getAuthorizationIssue() is read twice and can become null between the null check and the empty check."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16487"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16713",
+  "summary": "Connector inherit fails after upgrade when the connector supplies no pre-upgrade flow",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report is about active and working configuration contexts becoming out of sync after an upgrade, causing prepareForUpdate to misread a defaults-versus-populated comparison, whereas NIFI-16242 is about a new required property with a "
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16702",
+  "summary": "Parameter Context update leaks the replicated PUT response, exhausting the HTTP/2 connection window until clustered requests hang",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16226"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes the replicated Parameter Context update response being left unread and unclosed, exhausting the HTTP/2 connection window."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16226"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16701",
+  "summary": "Expression Language toRadix adds padding before the minus sign for negative numbers",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16001"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the Expression Language toRadix padding being placed before the minus sign for negative numbers."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16001"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16699",
+  "summary": "TestStandardConnectorNode.testStopCancelsFlowEvolutionInProgress fails intermittently on JDK 25",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16320"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes an intermittent test failure where stopping a flow evolution produces an ExecutionException instead of CancellationException; no earlier report describes that same race or faulty outcome."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16320"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16692",
+  "summary": "ProcessGroupDrainIT intermittently fails checking the drain's original count",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "NIFI-16487"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier drain reports involve lifecycle stopping or repeated start/stop, not a transient queue count discrepancy while a FlowFile is committed."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "NIFI-16487"
+  }
+ },
+ {
+  "project": "NIFI",
+  "kind": "ordinary",
+  "bug": "NIFI-16685",
+  "summary": "Document ListS3 Tracking Entities limitations",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes ListS3 or S3 listing pagination stopping after the first 1000 objects."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-15246",
+  "summary": "Impala daemon crashed when executing a query in max-nesting-depth.test",
+  "truth": "IMPALA-15235",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes an Impala daemon crash caused by executing a deeply nested query or subplans."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-15245",
+  "summary": "Tests in test_workload_mgmt_sql_details.py seemed to crash Impala daemon",
+  "truth": "IMPALA-15235",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report only says workload-management SQL-details tests seemed to crash Impala daemons, without identifying the same fault as any earlier report."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-13821",
+  "summary": "test_log_table_newer_schema_version is flaky",
+  "truth": "IMPALA-13710",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "IMPALA-13710"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier report concerns a query missing from the completed-queries table, while the new report primarily concerns a missing workload-management initialization log line and otherwise a live-table lookup, so the failing behavior is not th"
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-13710"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-13127",
+  "summary": "custom_cluster/test_runtime_filter_aggregation.py is failing on ASAN jobs",
+  "truth": "IMPALA-13040",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-13058"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report is a missing expected log message in a test, while the earlier report is a segmentation fault crash in the same function, so they do not describe the same failure."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-13058"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-11764",
+  "summary": "Analyzer tests fail with java.lang.NoClassDefFoundError: Could not initialize class org.apache.impala.common.AbstractFrontendTest",
+  "truth": "IMPALA-11699",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes analyzer tests failing because AbstractFrontendTest cannot be initialized."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-10042",
+  "summary": "ERROR: File has an invalid version number:  This could be due to stale metadata. Try running \"refresh <Table_name>\".",
+  "truth": "IMPALA-8561",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-9602"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes stale file metadata causing an invalid version number that refresh fails to resolve."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-9602"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-9032",
+  "summary": "Impala returns 0 rows over hs2-http without waiting for fetch_rows_timeout_ms timeout",
+  "truth": "IMPALA-8962",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-8957"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier bug is that the fetch timeout does not apply until after the first rows arrive, whereas the new bug is that FetchResults returns an empty result before the timeout elapses."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-8957"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "repeat",
+  "bug": "IMPALA-8956",
+  "summary": "Row count incorrect in summary while query running",
+  "truth": "IMPALA-8026",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-1789"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes a running query's summary showing an incorrect row count that corrects itself on completion."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-1789"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-16008",
+  "summary": " ubuntu-24.04-dockerised-tests fails: Docker image build collides with the default 'ubuntu' user (UID/GID 1000)",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-15957"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier bug is a missing Docker-build dependency after buildall.sh, while this report is a UID/GID collision with the base image's default user, so they share only the Docker image build context."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-15957"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-16007",
+  "summary": "Fall back to the default executor group when a request pool has no executor group set",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "IMPALA-15408"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes queries failing when a pool lacks an executor group set, whereas the earlier bug describes custom-pool queries wrongly routing to default nodes; they share executor-group routing code but not the same fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-15408"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-16001",
+  "summary": "Kudu: reading the position of an ARRAY element crashes or returns wrong results",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-15470"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes KuduScanner misreading an ARRAY slot's children tuple when the array position is selected."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-15470"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-15998",
+  "summary": "Catalogd /operations page fails with ConcurrentModificationException while serializing in-flight operation timelines",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes serialization of live operation timelines in catalogd causing a ConcurrentModificationException."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-15993",
+  "summary": "Webserver SAML sends 302 before incrementing total-saml-auth-success",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "IMPALA-15973"
+  },
+  "ai": {
+   "status": "match",
+   "key": "IMPALA-15973",
+   "reason": "Both reports describe the webserver sending an authentication response before incrementing its authentication metric, so a client checking immediately sees the old value.",
+   "newQuote": "Webserver sent the 302 response before it incremented impala.webserver.total-saml-auth-success.",
+   "earlierQuote": "Webserver::HandleSpnego() sent the 401 or 500 response before it incremented impala.webserver.total-negotiate-auth-failure."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "IMPALA-15973"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-15977",
+  "summary": "test_rows_sent_counters is flaky due to RPCReadTimer check",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes the same failure: the new report is a flaky assertion on the RPCReadTimer value, and no listed fix addresses that timer or check."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-15973",
+  "summary": "Webserver SPNEGO sends 401/500 before incrementing total-negotiate-auth-failure",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "IMPALA-15907"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier report is about writing a second 401 response after one was already sent, while the new report is about incrementing a metric after sending the response; they share the SPNEGO webserver code but describe different faults."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "IMPALA-15907"
+  }
+ },
+ {
+  "project": "IMPALA",
+  "kind": "ordinary",
+  "bug": "IMPALA-15970",
+  "summary": "Frontend leaks open transactions on late planning failures in createExecRequest()",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes a transaction left open and heartbeated after a late planning failure in Frontend.createExecRequest()."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-16161",
+  "summary": "Corrupt block checksum is not reported to NameNode",
+  "truth": "HDFS-14706",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-15644"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report is about a corrupt checksum metadata header raising an uncaught IllegalArgumentException instead of triggering block reporting, which none of the earlier fixed bugs describes."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-15644"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-15556",
+  "summary": "Fix NPE in DatanodeDescriptor#updateStorageStats when handle DN Lifeline",
+  "truth": "HDFS-14042",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report's NPE occurs in DatanodeDescriptor.updateStorageStats while handling a DataNode lifeline, and none of the earlier reports describe that same failure."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-15228",
+  "summary": "Cannot rename file with space in name",
+  "truth": "HDFS-14423",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes WebHDFS renaming files with spaces failing because spaces are encoded as '+' instead of '%20'."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-15209",
+  "summary": "Lease recovery: namenode not able to commitBlockSynchronization if client comes back and closes the file beforehand",
+  "truth": "HDFS-10240",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the same commitBlockSynchronization failure caused by a client closing a file after soft lease recovery has begun."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-15085",
+  "summary": "Erasure Coding: some ORC data can not be recovery  when partial DataNodes  are shut down",
+  "truth": "HDFS-14373",
+  "fetched": true,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-14946"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report fails output-buffer length validation during stripe decoding, while the closest earlier report fails because too few input chunks are available during block recovery, so the failure modes differ."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-14946"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-15069",
+  "summary": "DecommissionMonitor-0 thread will block forever while its timer task scheduled encountered any unchecked exceptions.",
+  "truth": "HDFS-12703",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the DecommissionMonitor scheduled task silently dying from an unchecked exception and leaving its thread blocked forever."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-14981",
+  "summary": "BlockStateChange logging is exceedingly verbose",
+  "truth": "HDFS-6860",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes BlockStateChange INFO log flooding; the logging-related fixes concern different messages or loggers, and reports quoting BlockStateChange lines are about other faults such as decommission hangs or over-replication."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "repeat",
+  "bug": "HDFS-13683",
+  "summary": "HDFS StoragePolicy commands should work with Federation",
+  "truth": "HDFS-12857",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-13109"
+  },
+  "ai": {
+   "status": "match",
+   "key": "HDFS-13109",
+   "reason": "Both reports describe an HDFS admin CLI command failing to honor a fully qualified hdfs:// path because it resolves against the configured default filesystem instead.",
+   "newQuote": "In a federated cluster (defaultFS = viewfs://cluster3), getStoragePolicy with hdfs uri will run into the following error:",
+   "earlierQuote": "When creating an Encryption Zone, if the fully qualified path is specified in the path argument, it throws the following error."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "HDFS-13109"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18053",
+  "summary": "Remove the JAX-RS dependency from the WebHDFS and HttpFS response Content-Type handling",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a JAX-RS dependency or Content-Type matching failure in the WebHDFS and HttpFS clients."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18051",
+  "summary": "DataNode reconfig of fs.getspaceused.classname picks the wrong default class",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-17824"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a reconfigured DataNode property selecting the wrong default class due to an inverted platform check."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-17824"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18048",
+  "summary": "Avoid millisecond timestamp collisions in snapshot rename and deletion tests.",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes a test-timing collision where snapshot rename or deletion occurs within the same millisecond."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18044",
+  "summary": "TestBalancerRPCDelay hangs or fails because TestBalancer stubs a FSNamesystem spy that NameNode threads already use",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-17831"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a TestBalancer Mockito spy being stubbed while NameNode threads use it, causing pending stubbing to be consumed by another thread."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-17831"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18036",
+  "summary": "Interrupt the IPC parameter sending thread when a connection is marked closed",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the IPC parameter sending thread leaking and exhausting native memory, and the other OOM report concerns unbounded pendingIBRs growth in a DataNode."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18033",
+  "summary": "dfs.namenode.excess.redundancy.timeout.check.limit does not take effect",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-17815"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new bug is a setter validating the wrong variable so a configured block check limit is ignored, while no earlier report describes that same fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-17815"
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18026",
+  "summary": "Stop excluding slow disks after dfs.datanode.max.slowdisks.to.exclude is reconfigured to 0",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes stale slow-disk exclusion state after reconfiguring the slow-disk exclusion limit to zero."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "HDFS",
+  "kind": "ordinary",
+  "bug": "HDFS-18025",
+  "summary": "FsDatasetImpl#getStoredBlock should return null for non-existent replica",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "HDFS-17133"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes getStoredBlock/getReplicaInfo failing on a missing replica; HDFS-17968 concerns a missing meta file aborting the entire VolumeScanner block-pool scan."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "HDFS-17133"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-6889",
+  "summary": "FilterProjectTransposeRule avoid push down filter with \"correlating variable\" in the subquery condition",
+  "truth": "CALCITE-6873",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-6873"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-6873",
+   "reason": "Both reports describe FilterProjectTransposeRule incorrectly pushing a Filter past a Project when the filter predicate contains a correlated subquery.",
+   "newQuote": "FilterProjectTransposeRule avoid push down filter with \"correlating variable\" in the subquery condition",
+   "earlierQuote": "FilterProjectTransposeRule should not push the Filter past the Project when the Filter contains a Subquery with correlation"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-6873"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-5604",
+  "summary": "Avg function should infer correct data type",
+  "truth": "CALCITE-1945",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CALCITE-5296"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes AVG returning an integer instead of a floating-point type; the closest type-inference report concerns PERCENTILE_DISC, a different aggregate and fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-5296"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-5026",
+  "summary": "NPE for IN-expression",
+  "truth": "CALCITE-4844",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-4844",
+   "reason": "Both reports describe a large IN-list containing a column reference being wrongly converted through the Values path instead of being handled as an OR/expression.",
+   "newQuote": "select * from t where v in (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,v);",
+   "earlierQuote": "IN-list that references columns is wrongly converted to Values, and gives incorrect results"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-4844"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-3609",
+  "summary": "Wrong query results in Hive due to wrong struct nullability ",
+  "truth": "CALCITE-2464",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns struct nullability causing Hive's IS NOT NULL filter to be optimized away, which is a different fault from RexSimplify incorrectly simplifying an ITEM-based IS NOT NULL expression."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-2831",
+  "summary": "Fix EXTRACT(SECOND FROM <DATE>)",
+  "truth": "CALCITE-2324",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "CALCITE-2324"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-2324",
+   "reason": "Both describe EXTRACT returning a non-zero time component for a DATE because its numeric representation is used without converting days to milliseconds.",
+   "newQuote": "convert a DATE value from a number of days to a number of milliseconds, before performing the modulo operation when extracting time components.",
+   "earlierQuote": "EXTRACT function: HOUR, MINUTE and SECOND parts of a DATE must be zero"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-2324"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-2790",
+  "summary": "AggregateJoinTransposeRule incorrectly pushes down distinct count into join",
+  "truth": "CALCITE-2249",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-2278"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-2249",
+   "reason": "Both reports describe AggregateJoinTransposeRule incorrectly pushing a distinct aggregate function into a join, producing incorrect or inequivalent aggregation.",
+   "newQuote": "AggregateJoinTransposeRule incorrectly pushes down distinct count into join",
+   "earlierQuote": "AggregateJoinTransposeRule generates inequivalent nodes if Aggregate relNode contains distinct aggregate function."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-2249"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-2644",
+  "summary": "isAlwaysTrue broken for IS FALSE",
+  "truth": "CALCITE-2438",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-2438"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-2438",
+   "reason": "Both describe RexCall#isAlwaysTrue returning an incorrect result specifically when handling IS FALSE.",
+   "newQuote": "In RexCall#isAlwaysTrue, the return value for IS FALSE is the result of checking isAlwaysTrue for the operand.",
+   "earlierQuote": "The RexCall#isAlwaysTrue return true,however the correct answer is false."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-2438"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "repeat",
+  "bug": "CALCITE-2511",
+  "summary": "Possible bug in parsing implementation of rown_num select",
+  "truth": "CALCITE-2271",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report describes a generated-code parser failure on a view using named window functions, and no earlier fix addresses that same failure mode."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8086",
+  "summary": "INTERSECT or EXCEPT of a ROW column fails with \"failed to preserve datatypes\" if an input has a nullable ROW or a ROW with nullable fields",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CALCITE-8017"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes an INTERSECT or EXCEPT over a ROW column failing to preserve the row's nullability during conversion to relational algebra."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-8017"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8084",
+  "summary": "GROUPING and GROUPING_ID with more than 63 arguments are accepted but return wrong results",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-8027"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier GROUPING SETS, GROUP BY, and aggregate bugs involve different faults, not GROUPING or GROUPING_ID overflowing a 64-bit result when given more than 63 arguments."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-8027"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8082",
+  "summary": "ProjectOverSumToSum0Rule incorrectly converts nullable windowed SUM calls to SUM0",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report faults ProjectOverSumToSum0Rule for rewriting nullable windowed SUM to SUM0, whereas the closest earlier window-nullability report, CALCITE-8052, faults EXCLUDE-aware frame nullability in window aggregate execution, a differe"
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8079",
+  "summary": "RexBuilder.makeLiteral throws for an empty ARRAY, MAP or MULTISET",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CALCITE-7919"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes an empty collection literal failing during type inference in RexBuilder.makeLiteral."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-7919"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8066",
+  "summary": " RexSimplify output grows quadratically when simplifying a boolean CASE with many equality branches on a nullable operand",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-8047"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes RexSimplify's boolean CASE simplification retaining redundant IS NOT TRUE conjuncts for earlier false branches and growing quadratically; the closest report concerns a different nullable BOOLEAN type defect."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-8047"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8065",
+  "summary": "Window function is accepted without an OVER clause when wrapped in FILTER, IGNORE NULLS or RESPECT NULLS ",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "CALCITE-8058"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes a window-only function passing validation without an OVER clause when wrapped in FILTER or null treatment."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-8058"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8064",
+  "summary": "RexSimplify throws ClassCastException when it combines comparisons with an exact and an approximate literal",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-8050"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes RexSimplify's Sarg range builder failing when combining comparison bounds of different numeric types."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "CALCITE-8050"
+  }
+ },
+ {
+  "project": "CALCITE",
+  "kind": "ordinary",
+  "bug": "CALCITE-8061",
+  "summary": "SubQueryRemoveRule returns wrong results for a constant IN a sub-query with NULLs under IS [NOT] TRUE",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "CALCITE-8043"
+  },
+  "ai": {
+   "status": "match",
+   "key": "CALCITE-8043",
+   "reason": "Both reports describe SubQueryRemoveRule mishandling an IN sub-query that yields UNKNOWN because of NULLs when compared under IS TRUE.",
+   "newQuote": "SubQueryRemoveRule returns wrong results for a constant IN a sub-query with NULLs under IS [NOT] TRUE",
+   "earlierQuote": "When the sub-query contains NULL and nothing matches, x IN (sub-query) is UNKNOWN."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "CALCITE-8043"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-11610",
+  "summary": "Inner records are marked static in bytecode but are not recognized as static during compile",
+  "truth": "GROOVY-11600",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "GROOVY-11600"
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-11600",
+   "reason": "Both reports describe the static type checker failing to treat a nested record as implicitly static, producing the same missing-constructor error that includes the enclosing type as a parameter.",
+   "newQuote": "Cannot find matching constructor com.Records.RecordTesting$MyRecord(com.Records.RecordTesting, java.lang.String)",
+   "earlierQuote": "Cannot find matching constructor Reproducer$MyRecord(Reproducer, int)"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-11600"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-10575",
+  "summary": "groovysh can't launch in m1 mac",
+  "truth": "GROOVY-10350",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-10541"
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-10350",
+   "reason": "Both reports describe groovysh failing to launch on Apple M1 because the Jansi native library cannot be loaded.",
+   "newQuote": "java.lang.UnsatisfiedLinkError: Could not load library. Reasons: [no jansi in java.library.path:",
+   "earlierQuote": "can't get the groovy repl \"groovysh\" working with an Apple M1 processor. no jansi in java.library.path"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-10350"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-10513",
+  "summary": "Incorrect bytecode generated for default interface methods with array parameter",
+  "truth": "GROOVY-10467",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-10407"
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-10467",
+   "reason": "Both report compilation failing because a method is incorrectly treated as transient during bytecode generation.",
+   "newQuote": "The method 'java.lang.String loadKeyStoreFrom(java.lang.String, [Ljava.lang.Object;)' has an incorrect modifier transient.",
+   "earlierQuote": "Compilation fails with method detected as transient"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-10467"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-9482",
+  "summary": "Problem with empty case in switches when not in last position",
+  "truth": "GROOVY-9438",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-9438"
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-9438",
+   "reason": "Both reports describe the same cast exception in switch handling for an otherwise empty case containing only a break.",
+   "newQuote": "Problem with empty case in switches when not in last position",
+   "earlierQuote": "if a case statement has a break and no other statement and the switch is the last statement in a method, a cast exception occurs."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-9438"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-9123",
+  "summary": "\"java.nio.file.Path.setText\" does not work with CompileStatic on Groovy 2.5.7",
+  "truth": "GROOVY-9115",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-8073"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes static compilation turning a property assignment into a getter call instead of invoking the property setter."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "GROOVY-8073"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-8836",
+  "summary": "'semantic analysis' fail",
+  "truth": "GROOVY-8727",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-8727",
+   "reason": "Both reports fail with the same UnsupportedOperationException in ClassVisitor.visitNestMemberExperimental when processing JDK 11 class files.",
+   "newQuote": "Caused by: java.lang.UnsupportedOperationException at groovyjarjarasm.asm.ClassVisitor.visitNestMemberExperimental(ClassVisitor.java:248)",
+   "earlierQuote": "JDK 11 Compilation Failure: ClassVisitor.visitNestMemberExperimental throws UnsupportedOperationException"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-8727"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-8476",
+  "summary": "Static type checking doesn't inference argument's type when it's explicitly declared",
+  "truth": "GROOVY-8241",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-8317"
+  },
+  "ai": {
+   "status": "match",
+   "key": "GROOVY-8241",
+   "reason": "Both reports describe static type checking failing to infer the type of an explicitly declared SAM closure parameter, while the implicit-parameter form works.",
+   "newQuote": "Static type checking doesn't inference argument's type when it's explicitly declared",
+   "earlierQuote": "SAM parameter type inference for explicit parameter"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "GROOVY-8241"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "repeat",
+  "bug": "GROOVY-8278",
+  "summary": "Groovysh: unable to resolve previously declared classes with interpreterMode=true",
+  "truth": "GROOVY-7562",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns Groovysh's interpreter mode failing to resolve classes declared earlier in the session, while the earlier report describes Groovy Console failing to launch, a different component and fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12930",
+  "summary": "Corrupted UTF-16 byte order mark when `writeBom` is used with `File`/`Path` `append` or `Path.newWriter`",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes corrupted byte order marks when appending or creating writers with writeBom enabled."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12917",
+  "summary": "`groovyc -j -s <dir>` fails with ClassCastException",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "GROOVY-10083"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the joint-compilation stub directory option being stored as a String and failing with a ClassCastException where a File is expected."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "GROOVY-10083"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12915",
+  "summary": "groovysh: spaces typed before a closing bracket are deleted",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes groovysh deleting spaces before a closing bracket."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12911",
+  "summary": "Interfaces, traits and abstract classes may inherit methods with unrelated return types",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the same fault of accepting inherited methods with unrelated return types in interfaces, traits, or abstract classes."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12910",
+  "summary": "Align the StAX input factory with the other XML factories",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns missing XML parser hardening settings in the StAX input factory, and no earlier report describes that same fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12909",
+  "summary": "Verifier.checkForDuplicateDefaultMethods falsely reports unrelated defaults for synthetic covariant interface bridge methods and default-parameter overrides",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the same Verifier fault of falsely rejecting valid default-method overrides or synthetic bridge methods."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12905",
+  "summary": "Add enabled() to @ThreadInterrupt, @TimedInterrupt and @ConditionalInterrupt",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "likely",
+   "key": "GROOVY-12900"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report adds an enabled() option to interrupt annotations, while the only related earlier bug is a ClassFormatError when those annotations are used on a record, a different fault."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "GROOVY-12900"
+  }
+ },
+ {
+  "project": "GROOVY",
+  "kind": "ordinary",
+  "bug": "GROOVY-12903",
+  "summary": "Race in ParameterTypes lets a thread see isVargsMethod as false for a varargs method",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the same race in ParameterTypes where isVargsMethod is visible as false during initialization."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-11791",
+  "summary": "RMApp contains queue short name if no placement rules defined for CS",
+  "truth": "YARN-11538",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "possible",
+   "key": "YARN-11141"
+  },
+  "ai": {
+   "status": "match",
+   "key": "YARN-11513",
+   "reason": "Both reports describe the app's stored queue reference being the short leaf queue name instead of the full queue path, causing failure when that name is ambiguous during recovery.",
+   "newQuote": "if the placementContext for an app in CapacityScheduler is null (i.e. no placement rules applied to it), then the leaf queue name from the submissionContext is retained in the RMApp.",
+   "earlierQuote": "the queue in the stored ApplicationSubmissionContext will be the short name for the queue."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "YARN-11513"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-11285",
+  "summary": "LocalizedResources are leaked and its LocalPath are not cleared",
+  "truth": "YARN-9527",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "YARN-10976"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new report concerns leaked NM LocalizedResource objects and uncleared local paths, while the closest earlier report concerns unclosed Files.walk streams, a different fault in a different part of the product."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "YARN-10976"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-10734",
+  "summary": "Log aggregation create dir throw failed to setup application log directory, but the log dir not deleted.",
+  "truth": "YARN-8418",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes log aggregation failing to create an application log directory and leaving that directory undeleted."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-10378",
+  "summary": "When NM goes down and comes back up, PC allocation tags are not removed for completed containers",
+  "truth": "YARN-10034",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "YARN-10034"
+  },
+  "ai": {
+   "status": "match",
+   "key": "YARN-10034",
+   "reason": "Both reports describe allocation tags remaining attached to a node after containers are no longer running because the ResourceManager does not remove them in this node-unavailability scenario.",
+   "newQuote": "When NM goes down and comes back up, PC allocation tags are not removed for completed containers",
+   "earlierQuote": "When a node is decommissioned, allocation tags that are attached to the node are not removed."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "YARN-10034"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-10317",
+  "summary": "RM returns a negative value when TEZ AM requests resources",
+  "truth": "YARN-3933",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the ResourceManager returning a negative value for Tez application master resource requests; the listed bugs concern unrelated scheduler, placement, logging, dependency, or test failures."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-9992",
+  "summary": "Max allocation per queue is zero for custom resource types on RM startup",
+  "truth": "YARN-9205",
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "YARN-8453"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes custom resource maximum allocation being computed as zero for a queue during CapacityScheduler startup because resource-types.xml is not loaded."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "YARN-8453"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-9803",
+  "summary": "NPE while accessing Scheduler UI",
+  "truth": "YARN-9685",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "match",
+   "key": "YARN-9685",
+   "reason": "Both reports describe a NullPointerException while rendering a Capacity Scheduler leaf queue's info/capacity table when partition/node-label capacity is unavailable.",
+   "newQuote": "if not configure all queue's capacity to nodelabel even the value is 0, start cluster and access capacityscheduler page.",
+   "earlierQuote": "I found incomplete queue info shown on scheduler page and NPE in RM log when rendering the info table of leaf queue in non-accessible partitions."
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "YARN-9685"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "repeat",
+  "bug": "YARN-9786",
+  "summary": "testCancelledDelegationToken fails intermittently",
+  "truth": "YARN-9461",
+  "fetched": true,
+  "shown": true,
+  "before": {
+   "verdict": "likely",
+   "key": "YARN-9461"
+  },
+  "ai": {
+   "status": "match",
+   "key": "YARN-9461",
+   "reason": "Both reports describe the same intermittent HTTP 400 failure in the same delegation-token cancellation test, with the same request URL and stack trace.",
+   "newQuote": "testCancelledDelegationToken[0] fails intermittently with the following error/stack trace: {noformat} java.io.IOException: Server returned HTTP response code: 400 for URL: http://localhost:8088/ws/v1/",
+   "earlierQuote": "TestRMWebServicesDelegationTokenAuthentication.testCancelledDelegationToken fails with HTTP 400"
+  },
+  "after": {
+   "verdict": "likely",
+   "key": "YARN-9461"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12117",
+  "summary": "Fix TestStringUtils.test_to_hexstring on Debian 13",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes TestStringUtils.test_to_hexstring calling EVP_DigestUpdate after EVP_DigestFinal_ex on Debian 13."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12116",
+  "summary": "[JDK25] Handle an empty FPGA discovery executable path in NodeManager",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes the FPGA discovery executable-path handling or the JDK 25 empty-path fallback failure."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12104",
+  "summary": "Stop CachedResolver when NodesListManager stops",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The closest earlier shutdown-leak reports concern different services and components, not the same NodesListManager child-service shutdown omission, so this is not the same fault."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12099",
+  "summary": "Fix missing deletion failure metrics in Router RMAdmin",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "YARN-12077"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The earlier report concerns unrelated or missing successful-operation metrics in the FederationClientInterceptor and FederationInterceptorREST, not missing deletion failure counters in FederationRMAdminInterceptor exception handlers."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "YARN-12077"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12098",
+  "summary": "Fix Router CLI batch policy import exit status and pagination",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes the Router CLI returning a failure exit status after a successful batched policy import or MemoryPageUtils overcounting pages."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12094",
+  "summary": "Fix utilizedMB reporting in RM cluster metrics",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "possible",
+   "key": "YARN-12039"
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier bug describes ClusterMetricsInfo failing to populate utilizedMB for the cluster metrics REST response; the nearby metrics bugs concern Router federation operation metrics or node label replacement metrics."
+  },
+  "after": {
+   "verdict": "possible",
+   "key": "YARN-12039"
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12092",
+  "summary": "Prevent negative pending resources on duplicate container completion",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "No earlier report describes duplicate container-completion handling recovering the same retained ContainerRequest twice and driving pending resources negative."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ },
+ {
+  "project": "YARN",
+  "kind": "ordinary",
+  "bug": "YARN-12091",
+  "summary": "Fix incomplete attribute-to-node mappings in YARN Router",
+  "truth": null,
+  "fetched": false,
+  "shown": false,
+  "before": {
+   "verdict": "none",
+   "key": null
+  },
+  "ai": {
+   "status": "none",
+   "reason": "The new bug is about merged attribute-to-node lists replacing entries, whereas no earlier report describes the same faulty behavior in that part of the product."
+  },
+  "after": {
+   "verdict": "none",
+   "key": null
+  }
+ }
+]

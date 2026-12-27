@@ -146,8 +146,9 @@ export function releaseCheck(affects = [], fix = null) {
 
 export function releaseText(r) {
   if (!r.original || !r.release) return null;
-  if (r.release.status === 'returned') return `Reported on ${r.release.affected}, which already contains that fix. The fix did not hold.`;
+  if (r.release.status === 'returned') return `Reported on ${r.release.affected}, which already contains that fix, so the fix may not have held.`;
   if (r.release.status === 'upgrade') return `Reported on ${r.release.affected}, which does not contain that fix. Upgrading to ${r.release.target} may be all that is needed.`;
+  if (r.release.status === 'unknown') return 'The versions on these two bugs cannot be compared, so check whether this release has the fix.';
   return null;
 }
 
@@ -177,21 +178,27 @@ export function analyse(bug, fixes) {
   };
 }
 
-// Rovo can pick an earlier fix by meaning that word matching ranked lower or missed.
-// Only a bug from the same search is accepted, so an invented key changes nothing.
-export function withChosenFix(r, chosenKey) {
-  if (!chosenKey || (r.original && r.original.key === chosenKey)) return r;
+// Rovo can pick an earlier fix that the automatic check did not. Only a bug it was shown is
+// accepted, and only with a real quote from each report, so an invented match changes nothing.
+export function withChosenFix(r, chosenKey, quotes = null, holds = () => false) {
+  // Only a match whose quotes were already checked can skip the check here.
+  if (!chosenKey || (r.ai?.status === 'match' && r.original?.key === chosenKey)) return r;
   const fix = (r.candidates || []).find((c) => c.key === chosenKey);
   if (!fix) return { ...r, original: null, chosenMissing: true };
+  if (!quotes || !holds(quotes, r, fix)) return { ...r, quoteRefused: true };
   const release = releaseCheck(r.affects, fix);
   return {
     ...r,
     original: { ...fix, score: null, sharedWords: [], sharedComponents: [] },
+    ai: { status: 'match', key: fix.key, reason: quotes.reason || '', newQuote: quotes.newQuote, earlierQuote: quotes.earlierQuote, by: 'rovo' },
     fixer: fix.assignee || null,
     release,
     verdict: 'possible',
     headline: `${release.status === 'upgrade' ? 'Possibly already fixed by' : 'Possible regression of'} ${fix.key}`,
-    history: []
+    history: [],
+    timesFixedBefore: 0,
+    firstFixed: null,
+    lastFixed: null
   };
 }
 
@@ -232,7 +239,7 @@ export function adfComment(r) {
   const versions = (o.fixVersions || []).join(', ');
   content.push(para([
     text('Regression Radar: ', bold),
-    text(`${r.headline} (${o.score === null ? 'matched by meaning in Rovo' : `${Math.round(o.score * 100)}% match`}). ${o.shipped ? `Its fix shipped on ${day(o.shipped)}` : `It was resolved on ${day(o.resolved)}`}${versions ? ` in ${versions}` : ''}.`)
+    text(`${r.headline}. ${o.shipped || o.resolved ? `${o.shipped ? `Its fix shipped on ${day(o.shipped)}` : `It was resolved on ${day(o.resolved)}`}${versions ? ` in ${versions}` : ''}.` : ''}`)
   ]));
   // Automatic comments only ping someone on a likely match; a person who asks gets the ping.
   if (r.fixer && (r.verdict === 'likely' || r.notify)) {
@@ -240,10 +247,17 @@ export function adfComment(r) {
   }
   const releaseLine = releaseText(r);
   if (releaseLine) content.push(para([text(releaseLine, bold)]));
-  if (o.sharedWords.length) content.push(para([text(`Evidence: shared words ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
+  const ai = r.ai && r.ai.status === 'match' && r.ai.key === o.key ? r.ai : null;
+  if (ai) {
+    if (ai.reason) content.push(para([text('Same fault: ', bold), text(ai.reason)]));
+    content.push(para([text('This report says: '), text(`\u201c${ai.newQuote}\u201d`, [{ type: 'em' }])]));
+    content.push(para([text(`${o.key} said: `), text(`\u201c${ai.earlierQuote}\u201d`, [{ type: 'em' }])]));
+  }
+  if (o.sharedWords.length) content.push(para([text(`Shared words (${Math.round(o.score * 100)}%): ${o.sharedWords.join(', ')}${o.sharedComponents.length ? `; same component ${o.sharedComponents.join(', ')}` : ''}.`)]));
   if (r.history.length > 1) {
     content.push(para([text(`Related earlier fixes in this area (${day(r.firstFixed)} to ${day(r.lastFixed)}): ${r.history.map((h) => `${h.key} ${Math.round(h.score * 100)}%`).join(', ')}.`)]));
   }
+  if (ai) content.push(para([text('AI compared the reports. Code checked that both quotes are real and did the version check.', [{ type: 'em' }])]));
   return { body: { type: 'doc', version: 1, content } };
 }
 

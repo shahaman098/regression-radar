@@ -18,7 +18,7 @@ async function safe(fn) {
 }
 
 // The panel does not need the raw candidate list.
-const forPanel = ({ candidates, description, ...r }) => ({ ...r, releaseText: releaseText(r) });
+const forPanel = ({ candidates, description, bugText, ...r }) => ({ ...r, releaseText: releaseText(r) });
 
 resolver.define('project', (req) => {
   const ext = req.context && req.context.extension;

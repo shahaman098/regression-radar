@@ -168,13 +168,23 @@ test('the sample bugs give a likely match for the title the page suggests', () =
 test('a fix Rovo picked by meaning is used only if it was among the compared bugs', () => {
   const fix = { key: 'C-1', summary: 'Password obfuscation for audit log', versions: [{ name: '4.0.0' }], fixVersions: ['4.0.0'], components: [], assignee: { accountId: 'a', displayName: 'A' }, shipped: '2021-07-26' };
   const base = { ...analyse({ key: 'C-9', summary: 'Credentials visible in clear text', affects: [{ name: '4.0.3' }] }, [fix]), candidates: [fix] };
-  const r = withChosenFix(base, 'C-1');
+  const quotes = { newQuote: 'Credentials visible', earlierQuote: 'Password obfuscation', reason: 'Secrets are readable in the log.' };
+  const r = withChosenFix(base, 'C-1', quotes, () => true);
   assert.equal(r.original.key, 'C-1');
   assert.equal(r.release.status, 'returned');
   const text = JSON.stringify(adfComment(r));
-  assert.match(text, /matched by meaning in Rovo/);
-  assert.doesNotMatch(text, /NaN|null%|shared words/);
+  assert.match(text, /Credentials visible/);
+  assert.doesNotMatch(text, /NaN|null%|Shared words/);
   assert.doesNotMatch(text, /mention/);
   assert.match(JSON.stringify(adfComment({ ...r, notify: true })), /"mention"/);
   assert.equal(withChosenFix(base, 'C-404').original, null);
+});
+
+test('naming the bug the word match found does not skip the quote check', () => {
+  const fix = { key: 'APP-10', versions: [], assignee: null };
+  const quotes = { newQuote: 'a', earlierQuote: 'b' };
+  const words = { original: fix, candidates: [fix], affects: [], ai: { status: 'none' }, verdict: 'possible' };
+  assert.equal(withChosenFix(words, 'APP-10', quotes, () => false).quoteRefused, true);
+  const checked = { ...words, ai: { status: 'match', key: 'APP-10' }, verdict: 'likely' };
+  assert.equal(withChosenFix(checked, 'APP-10', quotes, () => false), checked);
 });

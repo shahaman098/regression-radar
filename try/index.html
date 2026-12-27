@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Try Regression Radar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try the matching and safety checks of Regression Radar, a Jira app that spots bugs a team already fixed.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--dim:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#d6d6d6,#383838);--red:light-dark(#e4002b,#ff4a63);--soft:light-dark(#f4f4f4,#1b1b1b)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+main,header,footer{padding:clamp(24px,4vw,52px) max(5vw,16px);max-width:1320px;margin:auto}header{padding-bottom:0}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.08;margin:0}h1{font-size:clamp(34px,5vw,52px);max-width:17ch}h2{font-size:26px}h3{font-size:18px;margin-bottom:6px}
+header p{max-width:62ch;margin:16px 0 0}a{color:inherit}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}button,select{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);border-top:8px solid var(--ink);padding-top:22px}
+.report{align-self:start}.report pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 inherit;font-family:inherit;color:var(--dim);max-height:300px;overflow:auto;margin:12px 0}
+.step{border-top:1px solid var(--line);padding:16px 0}.step:first-child{border:0;padding-top:0}.dim{color:var(--dim)}q{font-style:italic;overflow-wrap:anywhere}
+.checks{list-style:none;padding:0;margin:0}.checks li{padding:3px 0}.no{color:var(--red);font-weight:700}
+.out{background:var(--soft);padding:18px;margin-top:6px}.out strong{font-size:21px;line-height:1.25;display:block}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:8px solid var(--ink);padding-top:22px;margin-top:20px}.nums b{display:block;font-size:clamp(38px,6vw,68px);line-height:1;font-stretch:112%;font-weight:800}.nums b.r{color:var(--red)}
+label{display:block;margin:12px 0 4px}p{margin:8px 0}
+@media(max-width:760px){.grid,.nums{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>Has this bug been fixed before?</h1>
+<p>Regression Radar is a Jira app that checks every new bug against the ones a team already fixed. AI reads the reports. Code checks the AI. Pick a real bug, then try to fool it.</p>
+<div class="pick" id="pick"></div></header>
+<main><div class="grid"><section class="report" id="report"></section><section id="steps" aria-live="polite"></section></div>
+<h2 style="margin-top:56px">Tested on 128 bugs it had never seen</h2>
+<div class="nums"><div><b>13 of 26</b>right when it spoke up, matching words only</div><div><b class="r">24 of 31</b>right when it spoke up, with the AI check</div><div><b>10 to 3</b>false alarms on 64 ordinary bugs</div></div>
+<p class="dim" style="max-width:75ch">Half were real repeats: bugs that Apache projects closed as duplicates of one already fixed. In daily use far fewer bugs are repeats, so expect more wrong comments than this: about 7 in 10 if 1 bug in 20 is a repeat. It also misses most repeats: it caught 24 of 64. This test used DeepSeek V4.1 Flash; inside Jira the app uses Claude Haiku 5.5, hosted by Atlassian. <a href="https://github.com/shahaman098/regression-radar/tree/main/eval">Method and every result</a>.</p></main>
+<footer class="dim">On this page the AI answers are recorded from real runs. The word match, the quote checks and the version check run live in your browser, using the app's own code. Bug reports: Apache Software Foundation public Jira; the first one was written for this demo.</footer>
+<script type="module">
+import { analyse } from '../src/radar.js';
+import { checkAnswer, combine, shortlist } from '../src/compare.js';
+import { releaseText } from '../src/radar.js';
+const cases = await (await fetch('cases.json')).json();
+const NAMES = ['Reworded report', 'Same crash, new words', 'Same fault, other screen', 'Looks alike, is not', 'One it misses'];
+const TRICKS = { none: 'Leave it as it was', quote: 'Invent a quote', key: 'Invent an earlier bug' };
+let at = 0, trick = 'none', version = null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const step = (title, ...kids) => { const s = el('div', null, 'step'); s.append(el('h3', title), ...kids); return s; };
+const said = (label, quote) => { const p = el('p', `${label} `); p.append(el('q', quote)); return p; };
+const pressed = (text, on, go) => { const b = el('button', text); b.setAttribute('aria-pressed', on); b.onclick = go; return b; };
+function draw() {
+  const c = cases[at];
+  if (c.versions && !c.versions.includes(version)) version = c.versions[0];
+  const bug = { ...c.bug, affects: c.versions ? [{ name: version }] : [] };
+  const words = analyse(bug, c.fixes), list = shortlist(c.fixes, words.history);
+  const answer = { earlierKey: c.ai.status === 'match' ? c.ai.key : 'none', reason: c.ai.reason, newQuote: c.ai.newQuote, earlierQuote: c.ai.earlierQuote };
+  if (trick === 'quote') Object.assign(answer, { earlierKey: c.ai.key || list[0].key, newQuote: 'it is exactly the same crash as last year' });
+  if (trick === 'key') answer.earlierKey = `${c.project}-99999`;
+  const ai = checkAnswer(answer, bug, list), r = combine(words, ai, c.fixes);
+  $('pick').replaceChildren(...cases.map((x, i) => pressed(NAMES[i], i === at, () => { at = i; trick = 'none'; draw(); })));
+  const rep = $('report'); rep.replaceChildren(el('p', c.kind === 'written' ? 'New bug, written for this demo' : `New bug, ${c.bug.key}`, 'dim'), el('h2', bug.summary), el('pre', bug.description));
+  if (c.versions) {
+    const l = el('label', 'Reported on version'); l.htmlFor = 'ver'; const s = el('select'); s.id = 'ver';
+    s.append(...c.versions.map((v) => { const o = el('option', v); o.selected = v === version; return o; })); s.onchange = () => { version = s.value; draw(); }; rep.append(l, s);
+  }
+  const tricks = el('div', null, 'pick'); tricks.style.marginTop = '8px';
+  tricks.append(...Object.entries(TRICKS).map(([k, t]) => pressed(t, k === trick, () => { trick = k; draw(); })));
+  rep.append(el('h3', 'Tamper with the AI\u2019s answer'), tricks); rep.querySelector('h3').style.marginTop = '26px';
+  const first = c.fixes.find((f) => f.key === answer.earlierKey);
+  const aiKids = answer.earlierKey === 'none' ? [el('p', `No match. ${answer.reason}`)] : [el('p', `It names ${answer.earlierKey}${first ? `: ${first.summary}` : ''}`), said('This report says:', answer.newQuote || ''), said('The earlier one said:', answer.earlierQuote || '')];
+  const checks = el('ul', null, 'checks');
+  checks.append(ai.status === 'refused' ? el('li', `Refused: ${ai.why}.`, 'no') : ai.status === 'none' ? el('li', 'Nothing to check: the AI named no bug.') : el('li', `${ai.key} was in the list it was shown, and both quotes are really in the reports.`));
+  const out = el('div', null, 'out');
+  if (r.verdict === 'likely') { out.append(el('strong', r.headline)); const t = releaseText(r); if (t) out.append(el('p', t)); out.append(el('p', 'Jira gets one comment with both quotes, a link, and a mention of whoever had the earlier bug.', 'dim')); }
+  else out.append(el('strong', 'Nothing is posted'), el('p', r.original ? `The issue panel shows ${r.original.key} as a possible match, for a person to judge.` : 'The issue panel says no earlier fix was found.', 'dim'));
+  if (at === 4) out.append(el('p', `Apache closed this as a repeat of ${c.truth}. The report gives too little detail to tell, so the app stays quiet.`));
+  $('steps').replaceChildren(step('Words alone', el('p', words.original ? `${words.headline}: ${words.original.summary}` : `No match in ${c.fixes.length} fixed bugs.`)), step(`AI reads it against ${list.length} fixed bugs`, ...aiKids), step('Code checks the answer', checks), step('What happens in Jira', out));
+}
+draw();
+</script></body></html>
