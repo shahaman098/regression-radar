@@ -288,3 +288,14 @@ test('reportText skips the version and go env block in both Go issue forms', () 
   assert.equal(reportText(old), 'Called net.Interfaces().');
   assert.equal(reportText('Go version go1.27 panics'), 'Go version go1.27 panics');
 });
+
+test('a slow GitHub reply is called slow and is not asked for twice', async (t) => {
+  const slow = () => { throw new DOMException('timed out', 'TimeoutError'); };
+  const ref = { owner: 'owner', repo: 'name', issue: 1 };
+  for (const reply of [slow, () => ({ ok: true, status: 200, json: async () => slow() })]) {
+    let calls = 0;
+    mockFetch(t, async () => { calls += 1; return reply(); });
+    await assert.rejects(fetchIssue(ref), /took too long/);
+    assert.equal(calls, 1);
+  }
+});

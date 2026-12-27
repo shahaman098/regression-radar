@@ -1181,9 +1181,10 @@ function openCheckLink() {
   const ref = parseCheckLink(window.location.hash);
   if (!ref || !projectSelect.options.length) return false;
   openOwnForm();
+  // Leave the field while it is empty, or leaving it would ask GitHub for the issue a second time.
+  document.activeElement?.blur();
   repoInput.value = `https://github.com/${ref.owner}/${ref.repo}/issues/${ref.issue}`;
   form.hidden = true;
-  document.activeElement?.blur();
   runCheck();
   // Start the model download now rather than after GitHub has sent the issue.
   warmModel(ref.repo);

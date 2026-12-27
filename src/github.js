@@ -1,6 +1,8 @@
 const API = 'https://api.github.com';
 const RETRY_AFTER_MS = 800;
-const GIVE_UP_AFTER_MS = 15000;
+// One page of issues can be large, so leave time for a slow connection.
+const GIVE_UP_AFTER_MS = 30000;
+const SLOW_TEXT = 'GitHub took too long to answer. Your connection may be slow. Wait a minute and try again, or try a built-in project.';
 
 export class GitHubError extends Error {
   constructor(message, status = 0) {
@@ -161,7 +163,9 @@ async function requestJson(url, token) {
   let res;
   try {
     res = await fetch(url, { headers: authHeaders(token), signal: AbortSignal.timeout(GIVE_UP_AFTER_MS) });
-  } catch {
+  } catch (error) {
+    // Asking again after a timeout would only use up GitHub's search limit.
+    if (error?.name === 'TimeoutError') throw new GitHubError(SLOW_TEXT);
     // One short pause and a second try, so a brief dropout does not end the check.
     await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
     try {
@@ -173,7 +177,8 @@ async function requestJson(url, token) {
   if (!res.ok) throw new GitHubError(await failureMessage(res), res.status);
   try {
     return await res.json();
-  } catch {
+  } catch (error) {
+    if (error?.name === 'TimeoutError') throw new GitHubError(SLOW_TEXT);
     throw new GitHubError('GitHub sent a reply we could not read. Try again in a moment.');
   }
 }
