@@ -1,0 +1,32 @@
+[
+ {
+  "project": "KAFKA",
+  "label": "Apache Kafka",
+  "count": 5237
+ },
+ {
+  "project": "CASSANDRA",
+  "label": "Apache Cassandra",
+  "count": 7309
+ },
+ {
+  "project": "NIFI",
+  "label": "Apache NiFi",
+  "count": 4276
+ },
+ {
+  "project": "YARN",
+  "label": "Apache Hadoop YARN",
+  "count": 2763
+ },
+ {
+  "project": "HDFS",
+  "label": "Apache Hadoop HDFS",
+  "count": 4135
+ },
+ {
+  "project": "GROOVY",
+  "label": "Apache Groovy",
+  "count": 5999
+ }
+]

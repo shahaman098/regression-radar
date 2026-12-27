@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regression Radar</title>
+  <meta name="description" content="Paste a bug report and find out whether the project already fixed that bug once. Runs in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="name">Regression Radar</span>
+    <a href="https://github.com/shahaman098/regression-radar">Code</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Has this bug been fixed before?</h1>
+      <p class="lede">Paste a bug report. A small AI model searches every bug the project already fixed, right here in your browser.</p>
+    </section>
+
+    <div id="examples" class="examples" aria-label="Example bug reports"></div>
+    <p id="example-info" class="example-info" hidden></p>
+
+    <div class="layout">
+      <form id="check-form" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="project">Project</label>
+            <select id="project" name="project"></select>
+          </div>
+          <div class="field">
+            <label for="version">Version (optional)</label>
+            <input id="version" name="version" type="text" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field" id="any-repo-field" hidden>
+          <label for="repo-input">Repository or issue link</label>
+          <input id="repo-input" name="repo" type="text" autocomplete="off" spellcheck="false" aria-describedby="repo-hint repo-status" placeholder="owner/name or github.com/owner/name/issues/123">
+          <p id="repo-hint" class="hint">Searches GitHub for fixed issues like yours, then ranks up to 300 on your device. About half a minute.</p>
+          <p id="repo-status" class="status" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="4"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="check-button">Check</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section id="result" class="result" aria-live="polite" aria-label="Result"></section>
+    </div>
+
+    <section id="proof" aria-labelledby="proof-heading">
+      <h2 id="proof-heading">How well does it work?</h2>
+      <div id="proof-figures" class="proof-figures"></div>
+      <p id="proof-summary" class="proof-summary"></p>
+      <p id="proof-apache" class="proof-summary"></p>
+      <p class="proof-link">
+        <a href="https://github.com/shahaman098/regression-radar/blob/main/model/github-test-results.json">GitHub results</a>
+        <a href="https://github.com/shahaman098/regression-radar/blob/main/model/test-results.json">Apache results</a>
+      </p>
+    </section>
+
+    <section id="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">What it cannot do</h2>
+      <ul>
+        <li>It finds similar reports. It does not prove two bugs have the same cause, so a person decides.</li>
+        <li>It reads the title and the first 300 characters, in English.</li>
+        <li>It misses many repeats, so finding nothing does not mean the bug is new.</li>
+        <li>For other GitHub repositories it reads up to 300 fixed issues: those that share a word with your title, and the newest ones.</li>
+      </ul>
+      <p>With the built-in projects, what you type stays in your browser. With a GitHub repository, its name and up to six words from your title go to GitHub's search, and nothing else you type is sent.</p>
+    </section>
+  </main>
+
+  <noscript>
+    <p>Regression Radar needs JavaScript to run the model in your browser. Turn on JavaScript and reload the page.</p>
+  </noscript>
+</body>
+</html>

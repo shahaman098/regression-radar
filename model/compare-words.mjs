@@ -1,0 +1,6 @@
+// Keywords alone against keywords plus model, repeat by repeat. Run from the repository root with the bugs in data/.
+import fs from 'node:fs';import {buildKeywordIndex,keywordScores,rank} from '../src/search.js';
+const S='';const T=JSON.parse(fs.readFileSync(S+'model/test-results.json')).rows.filter(r=>r.truth);let both=0,w=0,l=0;const wins=[];
+for(const P of new Set(T.map(r=>r.project))){const d=JSON.parse(fs.readFileSync(S+'data/'+P+'.json'));const bugs=d.fixed.map(b=>[b.key,b.title,b.body.slice(0,300),b.resolved,b.versions]);const ix=buildKeywordIndex(bugs);const z=new Float32Array(bugs.length);
+for(const q of d.repeats){const r=T.find(x=>x.key===q.key);const k=keywordScores(q,ix);const top=rank({cosine:z,keyword:k,bugs,before:q.created,take:3,weight:1}).map(x=>x.bug[0]);const a=r.top.slice(0,3).some(t=>t.key===r.truth),b=top.includes(r.truth);if(a&&b)both++;else if(a){w++;wins.push([r.top[0].key===r.truth,r.top[0].score.toFixed(2),q.key,q.title,r.truth,bugs.find(x=>x[0]===r.truth)[1]])}else if(b)l++;}}
+let n=w+l,p=0,c=1;for(let i=0;i<=Math.min(w,l);i++){p+=c;c=c*(n-i)/(i+1)}console.log({both,modelOnly:w,wordsOnly:l,p:Math.min(1,2*p/2**n)});for(const x of wins.filter(x=>x[0]))console.log(x.slice(1).join(' | ').slice(0,260));

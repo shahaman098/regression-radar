@@ -1,122 +1,82 @@
-<div align="center">
-
 # Regression Radar
 
-**Catch the bug you already fixed, before you fix it twice.**
+**Has this bug been fixed before?** Paste a bug report and find out, in your browser.
 
-A Forge app for Jira, with a Rovo agent. Built for ForgeHacks December 2026.
+**[Try it](https://shahaman098.github.io/regression-radar/)**: no login, no key, no install.
 
-[How it works](#how-it-works) · [Does it work?](#does-it-work) · [What you see](#what-you-see-in-jira) · [Run it](#run-it) · [Limits](#limits)
+In February 2026 someone reported a deadlock in a Hadoop YARN test, [YARN-11935](https://issues.apache.org/jira/browse/YARN-11935). The same test had been fixed for the same symptom in 2016, as [YARN-5920](https://issues.apache.org/jira/browse/YARN-5920). On Apache's tracker nothing connects the two. Regression Radar puts the 2016 fix at the top of its list.
 
-</div>
+## Who it is for
 
-## The problem
+People who sort incoming bugs on open-source projects. A large project has thousands of fixed bugs, and the new report rarely uses the old words. When nobody spots the earlier fix, someone investigates the same fault from the beginning.
 
-A bug comes back. The person triaging it was not here last time, so nobody knows it was fixed before, by whom, or in which release. The answer is already in Jira, in a closed ticket nobody opens.
+## What it does
 
-One real case: an open source database shipped fixes for passwords leaking into its audit log in 2021, in 2022 and again in August 2026. Then the latest fix broke it for one kind of password. The full history is in [demo/README.md](demo/README.md).
+1. You choose one of six Apache projects (29,719 fixed bugs), or any public GitHub repository.
+2. A small language model, running on your own device, compares the meaning of your report with every fixed bug (for GitHub, up to 300 of them). A keyword score is added, because error names and test names matter.
+3. You get the closest earlier fix, the pair of sentences that match best, and a plain statement of how often an answer that strong was right in our test.
+4. If you give a version, it says whether that version should already contain the fix. If it does, the fix may not have held.
 
-## How it works
-
-```mermaid
-flowchart LR
-  A[New bug in Jira] --> B[Code finds up to 60<br>fixed bugs to compare]
-  B --> C[AI reads the reports<br>and may name one]
-  C --> D{Code checks:<br>was it shown that bug?<br>are both quotes real?}
-  D -- no --> E[Post nothing]
-  D -- yes --> F{Code compares versions}
-  F -- has the fix --> G[The fix may not have held]
-  F -- older --> H[Upgrading may be enough]
-  G --> I[Comment with both quotes,<br>link, mention the assignee]
-  H --> I
-```
-
-**AI reads. Code decides.** The model does the one thing words cannot: tell that "kicked back to the sign in page" and "session token expired" are the same fault. Its answer is treated as a claim to check:
-
-- It must copy a quote from each report. Code checks that both quotes are really there.
-- It can only name a bug it was shown. An invented issue key is refused.
-- Versions, dates and people come from Jira, read by code. If the model's one-line reason contains a number or a link, the reason is dropped. Any other reason is shown as the AI's own words, unchecked.
-- If it is unsure, wrong about a quote, or unavailable, nothing is posted automatically. The panel can still show a word match, and a person can choose to post that one.
-
-A match alone does not prove that a fix failed, so code then compares the bug's version with the release that carried the fix:
-
-| The bug was reported on | The app says | Label |
-|---|---|---|
-| a version that already contains the fix | the fix may not have held | `regression-suspect` |
-| a version older than the fix | upgrading may be all that is needed | `already-fixed` |
-| no version, or one that cannot be compared | check whether this release has the fix | `regression-suspect` |
+With the built-in projects, what you type stays in your browser. With a GitHub repository, its name and up to six words from your title go to GitHub's search, and nothing else you type is sent.
 
 ## Does it work?
 
-We tested it on 128 public Apache bugs from eight projects the matcher was never tuned on. 64 are real repeats: Apache closed each one as a duplicate of a bug that was already fixed when it was filed. 64 are ordinary bugs.
+Two tests, both on projects the model never trained on. In both, a repeat is a bug that the project's own maintainers closed as a duplicate of an earlier fix, and only fixes made before the report count.
 
-| | Words only | With the AI check |
-|---|---|---|
-| Times it spoke up | 26 | 31 |
-| Named the right earlier fix | 13 (50%) | **24 (77%)** |
-| Named the wrong fix on a real repeat | 3 | 4 |
-| False alarms on the 64 ordinary bugs | 10 | **3** |
-| Repeats caught, of 64 | 13 | **24** |
+**GitHub: 234 repeats from 9 projects** (Rust, Godot, Home Assistant, Pydantic, Deno, TypeScript, Astro, Tauri, pandas). Every ranking gets the same issues to choose from: the ones this site would have fetched on the day of the report.
 
-**Expect more wrong comments in daily use.** Half of these test bugs were repeats. In a project where 1 new bug in 20 is one, the same rates mean about 28% of comments would be right (about 6% with words only). That is why the comment says "looks like", quotes both reports and leaves the decision to a person.
+| Original fix found in the | GitHub's own order | Keywords | Ready-made model + keywords | Our model + keywords |
+| --- | --- | --- | --- | --- |
+| first place | 23 | 53 | 68 | **84** |
+| top 3 | 40 | 79 | 107 | **110** |
+| top 10 | 59 | 117 | **148** | 147 |
 
-It also misses most repeats: 24 of 64 caught. For 19 of them, Jira's search never returned the earlier bug. This run used DeepSeek V4.1 Flash, because the Claude model the app uses inside Jira can only be called from a deployed app. Method, limits and every answer: [eval/README.md](eval/README.md).
+**Apache: 169 repeats from 8 projects**, searched among every fixed bug of the project.
 
-## What you see in Jira
+| Original bug found in the | Keywords | Ready-made model + keywords | Our model + keywords |
+| --- | --- | --- | --- |
+| first place | 66 | 65 | **69** |
+| top 3 | 82 | 89 | **95** |
+| top 10 | 104 | 110 | **113** |
 
-- **On its own:** each new bug is checked when it is created. A checked match gets one comment with both quotes, labels, a link to the earlier fix and a mention of the person the earlier bug was assigned to.
-- **On the issue:** a panel with the verdict, the two quotes, the version check and the history. If words overlap but the AI disagrees, it says so and leaves the choice to you.
-- **On the project:** open bugs that may be back after a fix, and groups of similar bugs among the last 300 closed issues.
-- **In Rovo:** ask "Is this bug a regression?" or "Who fixed this last time?" The agent can suggest a match of its own, but it has to pass the same quote check before anything is posted.
+What this does and does not show:
 
-## Run it
+- **Ranking by meaning clearly beats keywords on GitHub.** In the top 3 it found 39 repeats that keywords missed and missed 8 that keywords found (sign test, p < 0.0001; 95% interval for the gain: 19 to 44). On Apache the same gain is likely but not proven (26 against 13, p = 0.053).
+- **Our own training mostly helps with first place** (84 against 68 on GitHub, p = 0.009). For the top 3 it made no clear difference.
+- **It still misses about half.** On GitHub the original was not among the fetched issues for 41 of 234 repeats, so no ranking could have found it.
+- **A "strong match" was the exact bug Apache had linked in 21 of 51 cases**, in a mix of 169 repeats and 507 ordinary bugs. Reading the other 30, some look like the same fault returning with no link between them, such as YARN-11935 above, [NIFI-5796](https://issues.apache.org/jira/browse/NIFI-5796) and [IMPALA-8327](https://issues.apache.org/jira/browse/IMPALA-8327). They still count as wrong. Real projects have fewer repeats than this mix, so expect more false leads in daily use.
+- **The GitHub test was run twice.** The first run (72 against 51 for keywords) showed that the site often had not fetched the original at all. We changed how it asks GitHub, using 7 other projects, and measured again. The model and its settings stayed the same.
 
-You need Node.js, the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira site you can install apps on.
+Every result, right and wrong: [GitHub](model/github-test-results.json), [Apache](model/test-results.json).
 
-```bash
-npm install
-npm test          # 48 tests, including the whole flow against a fake Jira
-forge register    # gives your copy its own app id
-forge deploy
-forge install     # choose Jira and your site
-```
+## How it works
 
-The AI check uses Claude Haiku 5.5 through Forge LLMs, which Atlassian bills to the app's developer. By our estimate one check costs about one US cent or less. A verdict is saved on the issue, so opening the page again does not call the model.
-
-**Try the checks without Jira:** run `python3 -m http.server` in this folder and open `/try/`. Pick a real bug, then tamper with the AI's answer and watch the code refuse it.
-
-**Try it on an empty project:** open the project's **Regression Radar** tab and choose **Load 3 sample bugs to try it**. Then create a Bug titled `Checkout total ignores the discount code again after the cart update`. The comment should appear within about 15 seconds.
-
-## Privacy and permissions
-
-- All logic runs in Forge functions against the Jira REST API. The AI is Claude, hosted by Atlassian through Forge LLMs. The app calls no other server.
-- Anything a person asks for, in the panel or in Rovo, runs with that person's own Jira permissions. Only the automatic check on a new bug, and reading and saving its verdict, run as the app.
-- A bug behind a Jira security level is never sent to the AI, and is never offered as an earlier fix.
-- Bug reports are treated as untrusted text: the model is told to ignore instructions in them, and its answer still has to pass the checks.
+- **Model:** `all-MiniLM-L6-v2` (Apache 2.0), trained further on 72,194 title and description pairs and 425 real duplicate pairs from 13 Apache projects. Each training batch comes from one project, so the wrong answers it learns to avoid are bugs from the same product. The 8-bit version is 22 MB.
+- **Search:** meaning (cosine) plus 0.6 times a keyword score (BM25 divided by the best score that report could get). See [src/search.js](src/search.js). The test runs this same file.
+- **GitHub:** the site asks GitHub's search for fixed issues that share a word with the title, adds the newest ones, and lets the model rank them. See `searchPlan` in [src/github.js](src/github.js).
+- **Evidence:** both reports are split into sentences and the closest pair is shown, so you can judge the match yourself.
+- **Versions:** [src/release.js](src/release.js) compares release branches with plain rules, without AI, and says so when it cannot tell.
+- **Site:** static files and [transformers.js](https://github.com/huggingface/transformers.js). There is no server.
 
 ## Limits
 
-- It misses more repeats than it finds. A vague report, or an earlier bug that Jira's search does not return, gets no match.
-- The quote check proves the words are real. It cannot prove that two reports share a cause, so the comment shows both quotes and a person judges.
-- Nobody outside the project has used it on a live team yet.
+- Similar reports do not prove the same cause. A person decides.
+- It reads the title and the first 300 characters, in English.
+- For GitHub it reads up to 300 fixed issues: those that share a word with your title, and the newest ones.
 
-## What is in this repository
+## Run it
 
-| Path | What it holds |
-|---|---|
-| `src/compare.js` | what the AI is asked, and the checks on its answer |
-| `src/radar.js` | word matching, release check and the comment text |
-| `src/jira.js` | reads and writes to Jira |
-| `src/rovo.js` | the agent's three actions |
-| `src/frontend/` | the issue panel and project page |
-| `test/` | unit tests, and the app run against a fake Jira |
-| `try/` | the page for trying the checks without Jira |
-| `demo/`, `eval/` | the demo data and the check on real bugs |
+```bash
+python3 -m http.server 8000   # then open http://localhost:8000
+node --test test/             # needs Node 20 or newer, nothing to install
+```
 
-## Built during the hackathon
+To repeat the training and the test, see the first lines of the files in [model/](model): `collect.mjs` downloads the bugs, `train.py` trains, `export.py` makes the browser version, `embed_index.py` indexes, `evaluate.mjs` runs the Apache test. `collect-github.py`, `collect-github-lists.mjs` and `evaluate-github.mjs` do the GitHub test.
 
-The app was written on 22 December 2026, after building opened on 20 December. The automatic AI check, its safeguards, the test on 128 bugs and the try-it page were added on 27 December. The first commits are called Triage Desk, an earlier version of the same idea from the same day. It was first planned for Atlassian's Codegeist 2026 and was not submitted there. AI coding tools helped write the code and text.
+## What was built when
 
-## License
+Built by one person for ForgeHacks, 20 to 27 December 2026. The first version, that same week, was a Jira app. It needed an account to try and depended on an outside AI service, so this version replaced it with a public website and a model we trained. The version rules come from the first one, which is still in the git history. AI coding tools (Claude Code, and OpenCode with DeepSeek) were used to write the code.
 
-MIT, see [LICENSE](LICENSE).
+Bug reports come from the public [Apache issue tracker](https://issues.apache.org/jira). This project is not affiliated with the Apache Software Foundation.
+
+MIT licence.

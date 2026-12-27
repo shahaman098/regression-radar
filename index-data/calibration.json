@@ -1,0 +1,73 @@
+{
+ "repeats": 169,
+ "ordinary": 507,
+ "projects": [
+  "IGNITE",
+  "CAMEL",
+  "NIFI",
+  "IMPALA",
+  "HDFS",
+  "CALCITE",
+  "GROOVY",
+  "YARN"
+ ],
+ "recall": {
+  "top1": 69,
+  "top3": 95,
+  "top10": 113
+ },
+ "recallWordsOnly": {
+  "top1": 66,
+  "top3": 82,
+  "top10": 104
+ },
+ "likely": {
+  "of": 51,
+  "right": 21,
+  "onOrdinary": 27
+ },
+ "possible": {
+  "of": 189,
+  "right": 31,
+  "onOrdinary": 126
+ },
+ "none": {
+  "of": 436,
+  "missed": 82
+ },
+ "github": {
+  "repeats": 234,
+  "projects": [
+   "denoland/deno",
+   "godotengine/godot",
+   "home-assistant/core",
+   "microsoft/TypeScript",
+   "pandas-dev/pandas",
+   "pydantic/pydantic",
+   "rust-lang/rust",
+   "tauri-apps/tauri",
+   "withastro/astro"
+  ],
+  "inList": 193,
+  "recall": {
+   "top1": 84,
+   "top3": 110,
+   "top10": 147
+  },
+  "recallWordsOnly": {
+   "top1": 53,
+   "top3": 79,
+   "top10": 117
+  },
+  "recallGitHub": {
+   "top1": 23,
+   "top3": 40,
+   "top10": 59
+  },
+  "recallUntrainedModel": {
+   "top1": 68,
+   "top3": 107,
+   "top10": 148
+  }
+ }
+}

@@ -1,0 +1,217 @@
+const API = 'https://api.github.com';
+
+export class GitHubError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'GitHubError';
+  }
+}
+
+const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
+const REPO = /^[A-Za-z0-9._-]+$/;
+
+function validPair(owner, repo) {
+  const name = String(repo ?? '').replace(/\.git$/i, '');
+  if (!owner || !name || !OWNER.test(owner) || !REPO.test(name)) return null;
+  if (name === '.' || name === '..') return null;
+  return { owner, repo: name, issue: null };
+}
+
+// Accepts owner/name, a github.com repo URL, or a github.com issue URL.
+export function parseRepo(input) {
+  if (typeof input !== 'string') return null;
+  const raw = input.trim();
+  if (!raw || /\s/.test(raw)) return null;
+
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw);
+  const looksLikeUrl = hasScheme || /^(www\.)?github\.com\//i.test(raw);
+
+  if (!looksLikeUrl) {
+    const match = /^([^/]+)\/([^/]+)$/.exec(raw);
+    if (!match) return null;
+    return validPair(match[1], match[2]);
+  }
+
+  let url;
+  try {
+    url = new URL(hasScheme ? raw : `https://${raw}`);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const host = url.hostname.toLowerCase();
+  if (host !== 'github.com' && host !== 'www.github.com') return null;
+
+  let parts;
+  try {
+    parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  if (parts.length < 2) return null;
+  const pair = validPair(parts[0], parts[1]);
+  if (!pair) return null;
+  if (parts.length === 2) return pair;
+  if (parts.length === 4 && parts[2] === 'issues' && /^\d+$/.test(parts[3])) {
+    const issue = Number(parts[3]);
+    if (issue > 0) return { owner: pair.owner, repo: pair.repo, issue };
+  }
+  return null;
+}
+
+function header(res, name) {
+  return res?.headers?.get ? res.headers.get(name) : null;
+}
+
+const FORM_HEADINGS = [
+  'describe the bug', 'bug description', 'what happened\\??', 'summary', 'description', 'issue description',
+  'tested versions?', 'system information', 'steps to reproduce( \\([^)]*\\))?', 'reproduction( steps)?',
+  'what version of [^?#]*\\?', 'what steps can reproduce the bug\\??', 'what is the expected behavior\\?',
+  'what do you see instead\\?', 'the problem', 'initial checks', 'pandas version checks',
+  'verify canary release', 'provide environment information', 'logs', 'minimal reproduction[^#]{0,30}', 'code',
+  'check for existing issues', 'describe the bug / provide steps to reproduce it',
+].join('|');
+
+// Many projects use an issue form. Its headings, tick boxes and links say nothing about the bug.
+export function reportText(body) {
+  return collapse(collapse(body)
+    .replace(/<!--.*?-->/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)|<img[^>]*>|https?:\/\/\S+/g, ' ')
+    .replace(/- \[[ xX]\] [^-#]*/g, ' ')
+    .replace(new RegExp(`#{1,6} (${FORM_HEADINGS})`, 'gi'), ' '));
+}
+
+async function failureMessage(res) {
+  const status = res.status;
+  const remaining = header(res, 'x-ratelimit-remaining');
+  const reset = Number(header(res, 'x-ratelimit-reset'));
+  const retryAfter = Number(header(res, 'retry-after'));
+  let bodyMessage = '';
+  try {
+    const body = await res.json();
+    if (body && typeof body.message === 'string') bodyMessage = body.message;
+  } catch {
+    // No JSON body. The status is enough.
+  }
+
+  const limited = status === 429
+    || (status === 403 && (remaining === '0' || /rate limit/i.test(bodyMessage) || retryAfter > 0));
+
+  if (limited) {
+    if (Number.isFinite(reset) && reset > 0) {
+      const when = new Date(reset * 1000).toUTCString();
+      return `GitHub rate limit reached. The limit resets at ${when}. Wait until then or try a built-in project.`;
+    }
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      return `GitHub rate limit reached. Try again in ${Math.ceil(retryAfter / 60)} minutes or try a built-in project.`;
+    }
+    return 'GitHub rate limit reached. Wait a few minutes and try again, or try a built-in project.';
+  }
+  if (status === 404 || status === 422) {
+    return 'Not found on GitHub. Check the owner, repository and issue number. The repository may also be private.';
+  }
+  if (status === 401 || status === 403) {
+    return 'GitHub refused the request. The repository may be private, or try again later.';
+  }
+  const detail = bodyMessage ? ` GitHub says: ${bodyMessage}.` : '';
+  return `GitHub returned an error (${status}).${detail} Try again in a moment.`;
+}
+
+async function requestJson(url) {
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+  } catch {
+    throw new GitHubError('Could not reach GitHub. Check your connection and try again.');
+  }
+  if (!res.ok) throw new GitHubError(await failureMessage(res));
+  try {
+    return await res.json();
+  } catch {
+    throw new GitHubError('GitHub sent a reply we could not read. Try again in a moment.');
+  }
+}
+
+function collapse(text) {
+  return String(text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export async function fetchIssue(ref) {
+  if (!ref || !ref.owner || !ref.repo || !ref.issue) {
+    throw new GitHubError('Choose a repository issue link first.');
+  }
+  const url = `${API}/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}/issues/${encodeURIComponent(ref.issue)}`;
+  const issue = await requestJson(url);
+  if (issue && issue.pull_request) {
+    throw new GitHubError('That link is a pull request, not an issue. Paste an issue link instead.');
+  }
+  return issue;
+}
+
+const COMMON = new Set(('the a an and or not in on of to for with when is are be from by as at it its this that does do '
+  + 'after before into using use used while if can cannot cant should no all any but has have was were will error bug issue '
+  + 'fails failed fail broken working work works than then only via still new').split(' '));
+
+// Up to six words of the title for GitHub's search, which accepts at most five ORs.
+export function searchWords(title) {
+  const words = [];
+  for (const word of String(title ?? '').match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []) {
+    const lower = word.toLowerCase();
+    if (!COMMON.has(lower) && !words.some((w) => w.toLowerCase() === lower)) words.push(word);
+  }
+  return words.slice(0, 6);
+}
+
+// Two ways to look for fixed bugs: issues of any age that share a word with the report (best matches
+// first), and the most recently opened ones. The model then ranks everything that comes back.
+export function searchPlan(ref, title, before) {
+  const base = `repo:${ref.owner}/${ref.repo} is:issue is:closed reason:completed${before ? ` closed:<=${before}` : ''}`;
+  const words = searchWords(title);
+  if (!words.length) return [{ q: base, recent: true, pages: 3 }];
+  return [
+    { q: `${base} (${words.join(' OR ')})`, recent: false, pages: 2 },
+    { q: base, recent: true, pages: 1 },
+  ];
+}
+
+export async function fetchFixedBugs(ref, onProgress, { title = '', before = null } = {}) {
+  if (!ref || !ref.owner || !ref.repo) {
+    throw new GitHubError('Choose a GitHub repository first.');
+  }
+  const bugs = [];
+  const seen = new Set();
+  let step = 0;
+  for (const part of searchPlan(ref, title, before)) {
+    for (let page = 1; page <= part.pages; page += 1) {
+      const params = new URLSearchParams({ q: part.q, per_page: '100', page: String(page), advanced_search: 'true' });
+      if (part.recent) {
+        params.set('sort', 'created');
+        params.set('order', 'desc');
+      }
+      step += 1;
+      if (onProgress) onProgress({ page: step, found: bugs.length, done: false });
+      const result = await requestJson(`${API}/search/issues?${params}`);
+      const rows = result?.items;
+      if (!Array.isArray(rows)) {
+        throw new GitHubError('GitHub sent an unexpected answer. Try again in a moment.');
+      }
+      for (const item of rows) {
+        if (!item || item.pull_request) continue;
+        if (item.state !== undefined && item.state !== 'closed') continue;
+        if (item.state_reason !== 'completed') continue;
+        if (seen.has(item.number)) continue;
+        seen.add(item.number);
+        const resolved = String(item.closed_at || item.updated_at || '').slice(0, 10);
+        bugs.push([`#${item.number}`, collapse(item.title), reportText(item.body).slice(0, 300), resolved, []]);
+      }
+      if (onProgress) onProgress({ page: step, found: bugs.length, done: true });
+      if (rows.length < 100) break;
+    }
+  }
+  return bugs;
+}

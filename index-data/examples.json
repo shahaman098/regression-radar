@@ -1,0 +1,51 @@
+[
+ {
+  "name": "YARN deadlock, 2026",
+  "project": "YARN",
+  "key": "YARN-11935",
+  "filed": "2026-02-23",
+  "title": "Fix deadlock in TestRMHA#testTransitionedToStandbyShouldNotHang",
+  "body": "*Problem* `testTransitionedToStandbyShouldNotHang` hangs and eventually times out after 100 seconds (YARN-11898 only added a timeout, it didn’t fix the root cause). *Root Cause* The test creates a deadlock between the RM lock and the dispatcher thread: 1. Thread `t` calls `rm.transitionToStandby(true)` and holds the RM monitor (method is `synchronized`) 2. Inside, the overridden `stopActiveServices()` sleeps 10 seconds (intentionally widening the window) 3. Meanwhile the main thread calls `updateApplicationState(null)` → triggers `StoreFencedException` 4. This emits `RMFatalEvent(STATE_STORE_FENCED)`, handled by the **async dispatcher thread** 5. The dispatcher thread calls `handleTransitionToStandByInNewThread()`, which is **synchronized** and needs the RM lock 6. At the same time `transitionToStandby(true)` stops the dispatcher and `join()`s the event thread 7. Deadlock: - `t` holds RM",
+  "version": "",
+  "unlinked": true
+ },
+ {
+  "name": "Kafka crash, 2019",
+  "project": "KAFKA",
+  "key": "KAFKA-8255",
+  "filed": "2019-04-18",
+  "title": "Replica fetcher thread exits with OffsetOutOfRangeException",
+  "body": "Replica fetcher threads can exits with OffsetOutOfRangeException when the log start offset has advanced beyond the high water mark on the fetching broker. Example stack trace: org.apache.kafka.common.KafkaException: Error processing data for partition __consumer_offsets-46 offset 18761 at kafka.server.AbstractFetcherThread$$anonfun$kafka$server$AbstractFetcherThread$$processFetchRequest$2$$anonfun$apply$mcV$sp$3$$anonfun$apply$10.apply(AbstractFetcherThread.scala:335) at kafka.server.AbstractFetcherThread$$anonfun$kafka$server$AbstractFetcherThread$$processFetchRequest$2$$anonfun$apply$mcV$sp$3$$anonfun$apply$10.apply(AbstractFetcherThread.scala:294) at scala.Option.foreach(Option.scala:257) at kafka.server.AbstractFetcherThread$$anonfun$kafka$server$AbstractFetcherThread$$processFetchRequest$2$$anonfun$apply$mcV$sp$3.apply(AbstractFetcherThread.scala:294) at kafka.server.AbstractFetcher",
+  "version": "",
+  "unlinked": true
+ },
+ {
+  "name": "NiFi wrong counts, 2018",
+  "project": "NIFI",
+  "key": "NIFI-5796",
+  "filed": "2018-11-06",
+  "title": "Processors' Counter values in Status History not showing correct value",
+  "body": "",
+  "version": "",
+  "unlinked": true
+ },
+ {
+  "name": "Svelte on GitHub, 2026",
+  "project": "__any__",
+  "repo": "https://github.com/sveltejs/svelte/issues/18375",
+  "key": "",
+  "filed": "",
+  "title": "",
+  "body": "",
+  "version": ""
+ },
+ {
+  "name": "Something new",
+  "project": "KAFKA",
+  "key": "",
+  "filed": "",
+  "title": "The coffee machine in the office is out of beans",
+  "body": "",
+  "version": ""
+ }
+]
