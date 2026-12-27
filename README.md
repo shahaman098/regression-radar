@@ -45,7 +45,8 @@ And when nothing is close, it says so.
 1. Open **[the site](https://shahaman098.github.io/regression-radar/)**. The Hadoop example is already there.
 2. When **Run it live** appears, click it to run the same search on your own device.
 3. Click **Svelte: live from GitHub** to check a real GitHub issue.
-4. Click **Check your own bug** and paste one. Use one of six Apache projects (29,719 fixed bugs) or any public GitHub repository.
+4. Click **Check your own bug** and paste a GitHub issue link. The title and description fill themselves in. You can also type a report for any public GitHub repository, or for one of six Apache projects (29,719 fixed bugs).
+5. After checking a GitHub issue, click **Copy a link to this check** to share it. [This link](https://shahaman098.github.io/regression-radar/#check=sveltejs/svelte/issues/18375) checks a Svelte issue.
 
 The first live search waits for a 22 MB model to download. Until then, the three Apache examples show a result saved earlier, and the page labels it as saved.
 

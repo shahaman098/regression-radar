@@ -3,9 +3,10 @@ const RETRY_AFTER_MS = 800;
 const GIVE_UP_AFTER_MS = 15000;
 
 export class GitHubError extends Error {
-  constructor(message) {
+  constructor(message, status = 0) {
     super(message);
     this.name = 'GitHubError';
+    this.status = status;
   }
 }
 
@@ -59,6 +60,21 @@ export function parseRepo(input) {
     if (issue > 0) return { owner: pair.owner, repo: pair.repo, issue };
   }
   return null;
+}
+
+// A link that opens the site and checks one GitHub issue. It sits after the #, so it is never sent to a server.
+export function checkLink(ref, page) {
+  if (!ref?.issue) return '';
+  const url = new URL(page);
+  url.search = '';
+  url.hash = `check=${ref.owner}/${ref.repo}/issues/${ref.issue}`;
+  return url.href;
+}
+
+export function parseCheckLink(hash) {
+  const match = /^#check=(.+)$/.exec(String(hash ?? ''));
+  const ref = match ? parseRepo(`https://github.com/${match[1]}`) : null;
+  return ref?.issue ? ref : null;
 }
 
 function header(res, name) {
@@ -141,7 +157,7 @@ async function requestJson(url, token) {
       throw new GitHubError('Could not reach GitHub. Check your connection and try again.');
     }
   }
-  if (!res.ok) throw new GitHubError(await failureMessage(res));
+  if (!res.ok) throw new GitHubError(await failureMessage(res), res.status);
   try {
     return await res.json();
   } catch {
@@ -191,10 +207,29 @@ export function searchPlan(ref, title, before) {
   ];
 }
 
-export async function fetchFixedBugs(ref, onProgress, { title = '', before = null, token = null } = {}) {
+// GitHub's search does not follow a repository that moved, such as facebook/react, so look up its new name.
+async function movedTo(ref, token) {
+  const repo = await requestJson(`${API}/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}`, token);
+  const now = parseRepo(repo?.full_name);
+  const same = now && `${now.owner}/${now.repo}`.toLowerCase() === `${ref.owner}/${ref.repo}`.toLowerCase();
+  return now && !same ? now : null;
+}
+
+export async function fetchFixedBugs(ref, onProgress, options = {}) {
   if (!ref || !ref.owner || !ref.repo) {
     throw new GitHubError('Choose a GitHub repository first.');
   }
+  try {
+    return await searchFixedBugs(ref, onProgress, options);
+  } catch (error) {
+    if (error?.status !== 422) throw error;
+    const moved = await movedTo(ref, options.token);
+    if (!moved) throw error;
+    return searchFixedBugs(moved, onProgress, options);
+  }
+}
+
+async function searchFixedBugs(ref, onProgress, { title = '', before = null, token = null } = {}) {
   const requests = searchPlan(ref, title, before).flatMap((part) => (
     Array.from({ length: part.pages }, (_, i) => ({ part, page: i + 1 }))
   ));
