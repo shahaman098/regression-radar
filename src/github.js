@@ -1,4 +1,6 @@
 const API = 'https://api.github.com';
+const RETRY_AFTER_MS = 800;
+const GIVE_UP_AFTER_MS = 15000;
 
 export class GitHubError extends Error {
   constructor(message) {
@@ -129,9 +131,15 @@ function authHeaders(token) {
 async function requestJson(url, token) {
   let res;
   try {
-    res = await fetch(url, { headers: authHeaders(token) });
+    res = await fetch(url, { headers: authHeaders(token), signal: AbortSignal.timeout(GIVE_UP_AFTER_MS) });
   } catch {
-    throw new GitHubError('Could not reach GitHub. Check your connection and try again.');
+    // One short pause and a second try, so a brief dropout does not end the check.
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    try {
+      res = await fetch(url, { headers: authHeaders(token), signal: AbortSignal.timeout(GIVE_UP_AFTER_MS) });
+    } catch {
+      throw new GitHubError('Could not reach GitHub. Check your connection and try again.');
+    }
   }
   if (!res.ok) throw new GitHubError(await failureMessage(res));
   try {
@@ -187,35 +195,40 @@ export async function fetchFixedBugs(ref, onProgress, { title = '', before = nul
   if (!ref || !ref.owner || !ref.repo) {
     throw new GitHubError('Choose a GitHub repository first.');
   }
+  const requests = searchPlan(ref, title, before).flatMap((part) => (
+    Array.from({ length: part.pages }, (_, i) => ({ part, page: i + 1 }))
+  ));
+  let step = 0;
+  let received = 0;
+  if (onProgress) onProgress({ page: 1, found: 0, done: false });
+  // Ask for every page at once, then read them in plan order so the list is always the same.
+  const pages = await Promise.all(requests.map(async ({ part, page }) => {
+    const params = new URLSearchParams({ q: part.q, per_page: '100', page: String(page), advanced_search: 'true' });
+    if (part.recent) {
+      params.set('sort', 'created');
+      params.set('order', 'desc');
+    }
+    const result = await requestJson(`${API}/search/issues?${params}`, token);
+    const rows = result?.items;
+    if (!Array.isArray(rows)) {
+      throw new GitHubError('GitHub sent an unexpected answer. Try again in a moment.');
+    }
+    step += 1;
+    received += rows.length;
+    if (onProgress) onProgress({ page: step, found: received, done: true });
+    return rows;
+  }));
+
   const bugs = [];
   const seen = new Set();
-  let step = 0;
-  for (const part of searchPlan(ref, title, before)) {
-    for (let page = 1; page <= part.pages; page += 1) {
-      const params = new URLSearchParams({ q: part.q, per_page: '100', page: String(page), advanced_search: 'true' });
-      if (part.recent) {
-        params.set('sort', 'created');
-        params.set('order', 'desc');
-      }
-      step += 1;
-      if (onProgress) onProgress({ page: step, found: bugs.length, done: false });
-      const result = await requestJson(`${API}/search/issues?${params}`, token);
-      const rows = result?.items;
-      if (!Array.isArray(rows)) {
-        throw new GitHubError('GitHub sent an unexpected answer. Try again in a moment.');
-      }
-      for (const item of rows) {
-        if (!item || item.pull_request) continue;
-        if (item.state !== undefined && item.state !== 'closed') continue;
-        if (item.state_reason !== 'completed') continue;
-        if (seen.has(item.number)) continue;
-        seen.add(item.number);
-        const resolved = String(item.closed_at || item.updated_at || '').slice(0, 10);
-        bugs.push([`#${item.number}`, collapse(item.title), reportText(item.body).slice(0, 300), resolved, []]);
-      }
-      if (onProgress) onProgress({ page: step, found: bugs.length, done: true });
-      if (rows.length < 100) break;
-    }
+  for (const item of pages.flat()) {
+    if (!item || item.pull_request) continue;
+    if (item.state !== undefined && item.state !== 'closed') continue;
+    if (item.state_reason !== 'completed') continue;
+    if (seen.has(item.number)) continue;
+    seen.add(item.number);
+    const resolved = String(item.closed_at || item.updated_at || '').slice(0, 10);
+    bugs.push([`#${item.number}`, collapse(item.title), reportText(item.body).slice(0, 300), resolved, []]);
   }
   return bugs;
 }

@@ -84,17 +84,18 @@ test('searchPlan uses one three-page recent search when there are no usable word
   }]);
 });
 
-test('fetchFixedBugs skips pull requests and other close reasons, keeps duplicates once, and stops early on a short page', async (t) => {
+test('fetchFixedBugs skips pull requests and other close reasons, keeps duplicates once, and reads pages in plan order', async (t) => {
   const urls = [];
   mockFetch(t, async (url) => {
     urls.push(url);
     const parsed = new URL(url);
     assert.equal(parsed.origin + parsed.pathname, 'https://api.github.com/search/issues');
     assert.equal(parsed.searchParams.get('per_page'), '100');
-    assert.equal(parsed.searchParams.get('page'), '1');
     const q = parsed.searchParams.get('q');
     const keyword = q.includes('(');
-    const rows = keyword
+    // The keyword answer arrives last, and must still come first in the list.
+    if (keyword) await new Promise((resolve) => setTimeout(resolve, 5));
+    const rows = parsed.searchParams.get('page') !== '1' ? [] : keyword
       ? [
         { number: 1, title: 'A pull request', body: 'x', state: 'closed', state_reason: 'completed', pull_request: { url: 'x' } },
         { number: 2, title: 'A fixed bug', body: 'Some body text', state: 'closed', state_reason: 'completed', closed_at: '2024-05-06T12:00:00Z' },
@@ -115,9 +116,9 @@ test('fetchFixedBugs skips pull requests and other close reasons, keeps duplicat
     (p) => progress.push(p),
     { title: 'Login fails on parser' }
   );
-  assert.equal(urls.length, 2);
+  assert.equal(urls.length, 3);
   const first = new URL(urls[0]);
-  const second = new URL(urls[1]);
+  const second = new URL(urls[2]);
   const firstQ = first.searchParams.get('q');
   const secondQ = second.searchParams.get('q');
   assert.match(firstQ, /repo:owner\/name/);
@@ -137,7 +138,7 @@ test('fetchFixedBugs skips pull requests and other close reasons, keeps duplicat
   assert.equal(bugs[0][2], 'Some body text');
   assert.equal(bugs[0][3], '2024-05-06');
   assert.ok(progress.length >= 2);
-  assert.equal(progress.at(-1).found, 2);
+  assert.equal(progress.at(-1).done, true);
 });
 
 test('fetchFixedBugs reads at most 300 rows and sorts only the recent search', async (t) => {
@@ -248,7 +249,7 @@ test('fetchFixedBugs asks only for fixes made before the report', async (t) => {
     undefined,
     { title: 'Login parser', before: '2026-06-03T17:45:20Z' }
   );
-  assert.equal(queries.length, 2);
+  assert.equal(queries.length, 3);
   assert.ok(queries.every((q) => q.includes('closed:<=2026-06-03T17:45:20Z')));
   assert.ok(queries[0].endsWith('(Login OR parser)'));
 });
@@ -261,4 +262,15 @@ test('a refused request that is not a rate limit is not called one', async (t) =
 test('reportText drops form headings, tick boxes, comments and links', () => {
   const body = '### Describe the bug\n<!-- be clear -->\nThe parser hangs, see https://example.com/x\n- [x] I searched\n### Logs\nnone';
   assert.equal(reportText(body), 'The parser hangs, see none');
+});
+
+test('a dropped connection is tried once more before giving up', async (t) => {
+  let calls = 0;
+  mockFetch(t, async () => {
+    calls += 1;
+    if (calls === 1) throw new TypeError('Failed to fetch');
+    return { ok: true, status: 200, json: async () => ({ number: 1, title: 'Back again' }) };
+  });
+  assert.equal((await fetchIssue({ owner: 'owner', repo: 'name', issue: 1 })).title, 'Back again');
+  assert.equal(calls, 2);
 });
