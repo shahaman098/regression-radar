@@ -1,6 +1,6 @@
 import { textOf, scoreAll, buildKeywordIndex, keywordScores, rank, verdict, closestForNone, CLOSEST_TEXT, countBefore } from './search.js';
 import { sentences, sharedWords } from './evidence.js';
-import { parseRepo, fetchIssue, fetchFixedBugs, reportText, searchWords, checkLink, parseCheckLink } from './github.js';
+import { parseRepo, fetchIssue, fetchFixedBugs, reportText, searchWords } from './github.js';
 import { embed } from './model.js';
 import { releaseCheck, releaseText } from './release.js';
 import {
@@ -484,24 +484,10 @@ function renderResult(info) {
       'searched',
       `Searched ${formatCount(info.count)} fixed bugs in ${formatSeconds(info.ms)} s on your device.`
     ));
-    if (info.shareLink) fragment.append(shareNote(info.shareLink));
   }
 
   resultEl.replaceChildren(fragment);
   revealResult();
-}
-
-function shareNote(link) {
-  const note = el('div', 'saved-note');
-  const button = el('button', 'btn btn-outline', 'Copy a link to this check');
-  button.type = 'button';
-  const text = el('p', 'searched', 'Anyone who opens it runs the same check on their own device.');
-  button.addEventListener('click', async () => {
-    if (await copyToClipboard(link)) button.textContent = 'Link copied';
-    else text.textContent = link;
-  });
-  note.append(text, button);
-  return note;
 }
 
 /* ---------- Saved example results, shown only until the AI model has loaded ---------- */
@@ -579,8 +565,6 @@ function revealResult() {
 
 function showError(id, message) {
   if (id !== runId) return;
-  // This check is over, so a model still downloading must not write over the message.
-  runId += 1;
   state.searchEls = null;
   state.searching = null;
   state.current = null;
@@ -735,22 +719,6 @@ function currentProjectLabel() {
   return option ? option.textContent : '';
 }
 
-async function findFixedBugs(ref, id, title, before) {
-  const rows = await fetchFixedBugs(ref, (progress) => {
-    if (id !== runId) return;
-    setSearchingCount(progress.found);
-    // Once the model is ready, GitHub is the only thing left to wait for.
-    if (!state.modelReady) return;
-    const text = `Searching GitHub for fixed issues... ${progress.found} found so far.`;
-    setStatus(id, text);
-    setSearchingProgress(38 + Math.min(10, progress.page * 2), text);
-  }, { title, before });
-  if (!rows.length) {
-    throw new Error(`No closed issues marked as completed were found in ${ref.owner}/${ref.repo}. Try another repository, or check that its fixed issues are closed as completed.`);
-  }
-  return rows;
-}
-
 async function runCheck({ scroll = false } = {}) {
   const id = ++runId;
   scrollResult = Boolean(scroll);
@@ -849,14 +817,7 @@ async function runCheck({ scroll = false } = {}) {
     setStatus(id, readingText);
     setSearchingProgress(5, readingText);
     const report = { title, body: ref ? reportText(body) : body };
-    const repoKey = ref
-      ? `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()} ${issueCreatedAt || ''} ${searchWords(title).join(' ')}`
-      : '';
-    // Ask GitHub while the model loads, so a wrong repository name shows at once.
-    const [queryVectors, foundRows] = await Promise.all([
-      embedSafe([textOf(report)], id, 'query'),
-      ref && !state.githubCache.has(repoKey) ? findFixedBugs(ref, id, title, issueCreatedAt) : null,
-    ]);
+    const queryVectors = await embedSafe([textOf(report)], id, 'query');
     if (id !== runId) return;
     const dims = queryVectors[0]?.length || 384;
 
@@ -869,9 +830,24 @@ async function runCheck({ scroll = false } = {}) {
     let before = issueCreatedAt;
 
     if (ref) {
+      const repoKey = `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()} ${issueCreatedAt || ''} ${searchWords(title).join(' ')}`;
       let cached = state.githubCache.get(repoKey);
       if (!cached) {
-        const rows = foundRows;
+        const searchText = 'Searching GitHub for fixed issues...';
+        setStatus(id, searchText);
+        setSearchingProgress(38, searchText);
+        const rows = await fetchFixedBugs(ref, (progress) => {
+          if (id !== runId) return;
+          const text = `Searching GitHub for fixed issues... ${progress.found} found so far.`;
+          setStatus(id, text);
+          setSearchingCount(progress.found);
+          setSearchingProgress(38 + Math.min(10, progress.page * 2), text);
+        }, { title, before: issueCreatedAt });
+        if (id !== runId) return;
+        if (!rows.length) {
+          showError(id, `No closed issues marked as completed were found in ${ref.owner}/${ref.repo}. Try another repository, or check that its fixed issues are closed as completed.`);
+          return;
+        }
         setSearchingCount(rows.length);
         const bugVectors = await embedSafe(
           rows.map((bug) => textOf({ title: bug[1], body: bug[2] })),
@@ -966,7 +942,6 @@ async function runCheck({ scroll = false } = {}) {
       evidence,
       issueUrl,
       github: Boolean(ref),
-      shareLink: checkLink(ref, document.baseURI),
       example,
       releaseLine,
       release,
@@ -1143,8 +1118,6 @@ function applyExample(example, { scroll = false } = {}) {
 }
 
 function openOwnForm() {
-  // Drop any check still running, so its result cannot land in the empty form.
-  runId += 1;
   clearTimeout(issueTimer);
   issueSeq += 1;
   state.filledIssue = null;
@@ -1162,22 +1135,10 @@ function openOwnForm() {
   repoStatus.textContent = '';
   statusEl.textContent = '';
   resultEl.replaceChildren();
-  // Most people arrive with a GitHub issue. The Apache projects are in the same list.
-  projectSelect.value = ANY_PROJECT;
   updateAnyField();
   form.hidden = false;
   scrollToElement(form);
-  repoInput.focus({ preventScroll: true });
-}
-
-// A shared link opens the form with the issue filled in and runs the check.
-function openCheckLink() {
-  const ref = parseCheckLink(window.location.hash);
-  if (!ref) return false;
-  openOwnForm();
-  repoInput.value = `https://github.com/${ref.owner}/${ref.repo}/issues/${ref.issue}`;
-  runCheck({ scroll: true });
-  return true;
+  titleInput.focus({ preventScroll: true });
 }
 
 function openExampleForm() {
@@ -1258,10 +1219,6 @@ async function init() {
     markReady();
     return;
   }
-  if (state.projects.length && openCheckLink()) {
-    markReady();
-    return;
-  }
   if (state.examples.length && state.projects.length) {
     applyExample(state.examples[0]);
   } else if (state.projects.length) {
@@ -1298,8 +1255,6 @@ repoInput.addEventListener('blur', () => {
     fillFromIssue(ref, seq, value);
   }
 });
-
-window.addEventListener('hashchange', openCheckLink);
 
 if (heroOwnButton) heroOwnButton.addEventListener('click', openOwnForm);
 
