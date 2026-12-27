@@ -153,7 +153,7 @@ We then opened a second repeat, worded much closer to the original, and it [post
 ## Limits
 
 - Similar reports do not prove the same cause. A person decides.
-- It reads the title and the first 300 characters, in English.
+- It reads the title and the first 300 characters, in English. Some projects' issue forms start with standard text, and a form it does not know can still cause a false match.
 - For GitHub it reads up to 300 fixed issues, and GitHub does not record which release holds a fix, so there is no version check.
 
 ## Run it yourself
