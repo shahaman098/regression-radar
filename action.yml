@@ -1,0 +1,29 @@
+name: Regression Radar
+description: Search earlier fixes for a new issue and comment only on a strong match.
+
+inputs:
+  github-token:
+    description: GitHub token used to search issues and post a comment.
+    required: false
+    default: ${{ github.token }}
+  comment:
+    description: Set to "false" to write only to the job summary.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install the model runtime
+      shell: bash
+      run: npm install --no-save --prefix "$RUNNER_TEMP/radar" @huggingface/transformers@4.3.2
+    - name: Check for an earlier fix
+      shell: bash
+      env:
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        RADAR_MODULES: ${{ runner.temp }}/radar
+      run: node "$GITHUB_ACTION_PATH/action/check.mjs"
