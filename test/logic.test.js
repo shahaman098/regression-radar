@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   VERDICT_TEXT, UNLINKED_TEXT, formatFiledDate, exampleNoteParts,
   calibrationLine, proofFigures, proofSummary, proofApacheSummary, leaveOutKey,
+  gapText, plainText, nextStep, versionAnswer, replyText, proofBars, proofCaption, REPLY_ENDING,
 } from '../src/logic.js';
 
 test('verdict words and the unlinked line are exact', () => {
@@ -126,4 +127,72 @@ test('leaveOutKey removes the bug and keeps vector rows aligned', () => {
   const none = leaveOutKey(bugs, vectors, '', 2);
   assert.equal(none.bugs, bugs);
   assert.equal(none.vectors, vectors);
+});
+
+
+test('gapText rounds to months and years, and uses days under a month', () => {
+  assert.equal(gapText('2016-11-24', '2026-02-23'), '9 years and 3 months later');
+  assert.equal(gapText('2026-02-01', '2026-02-20'), '19 days later');
+  assert.equal(gapText('2026-02-01', '2026-02-02'), '1 day later');
+  assert.equal(gapText('2026-02-01', '2026-02-01'), 'Same day');
+  assert.equal(gapText('2026-02-01', '2026-03-05'), '1 month later');
+  assert.equal(gapText('2025-12-27', '2026-12-27'), '1 year later');
+  assert.equal(gapText('2020-01-15', '2022-03-20'), '2 years and 2 months later');
+  assert.equal(gapText('2026-01-01', '2020-01-01'), '');
+  assert.equal(gapText('', '2026-01-01'), '');
+});
+
+test('plainText strips Markdown and Jira signs and caps the length', () => {
+  const text = plainText('### Problem\n*The* `testFoo` hangs. {code}See [the log|https://example.com] and **bold** text.{code}');
+  assert.equal(text, 'Problem The testFoo hangs. See the log and bold text.');
+  assert.ok(!/[#*`{}]/.test(text));
+  const long = plainText('word '.repeat(200));
+  assert.ok(long.length <= 320);
+  assert.ok(long.endsWith('…'));
+  assert.equal(plainText('short', 320), 'short');
+});
+
+test('nextStep and versionAnswer follow the brief', () => {
+  assert.equal(nextStep('likely', 'returned'), 'Reopen the old bug or link it. The fix may not have held.');
+  assert.equal(nextStep('likely', 'upgrade'), 'Ask the reporter to try the newer version first.');
+  assert.equal(nextStep('possible', 'unknown'), 'Open the earlier fix and compare the cause.');
+  assert.equal(nextStep('likely', null), 'Open the earlier fix and compare the cause.');
+  assert.equal(nextStep('none', null), 'Treat it as new, and keep in mind that this tool misses many repeats.');
+  assert.equal(versionAnswer({ github: true, version: '3.5.0', answer: 'x' }), 'GitHub does not record which release holds a fix.');
+  assert.equal(versionAnswer({ version: '' }), 'Add a version to check this.');
+  assert.equal(versionAnswer({ version: '3.5.0', answer: 'Reported on 3.5.0.' }), 'Reported on 3.5.0.');
+});
+
+test('replyText names the fix with its link and the version answer', () => {
+  const url = 'https://issues.apache.org/jira/browse/YARN-5920';
+  const withVersion = replyText({
+    key: 'YARN-5920', url,
+    versionAnswer: 'Reported on 3.5.0, which already contains that fix, so the fix may not have held.',
+  });
+  assert.ok(withVersion.includes('YARN-5920'));
+  assert.ok(withVersion.includes(url));
+  assert.ok(withVersion.includes('This was reported on 3.5.0, which already contains that fix'));
+  assert.ok(withVersion.endsWith(REPLY_ENDING));
+  assert.equal(withVersion.split('. ').length - 1, 3, 'four sentences');
+  const plain = replyText({ key: 'KAFKA-8255', url: 'https://example.com/1' });
+  assert.equal(plain, `This may be a repeat of an earlier fix, KAFKA-8255 (https://example.com/1). ${REPLY_ENDING}`);
+  assert.equal(replyText({}), null);
+});
+
+test('proofBars and proofCaption come from the GitHub calibration numbers', () => {
+  const cal = {
+    github: {
+      repeats: 234,
+      projects: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'],
+      recall: { top3: 110 }, recallWordsOnly: { top3: 79 }, recallGitHub: { top3: 40 },
+    },
+  };
+  assert.deepEqual(proofBars(cal), [
+    { label: "GitHub's own order", value: 40, strong: false },
+    { label: 'Keywords', value: 79, strong: false },
+    { label: 'Regression Radar', value: 110, strong: true },
+  ]);
+  assert.equal(proofCaption(cal), 'How often the original fix was in the top 3, for 234 real repeats from 9 GitHub projects the model never trained on, such as Rust, Godot and Home Assistant.');
+  assert.deepEqual(proofBars(null), []);
+  assert.equal(proofCaption(null), null);
 });

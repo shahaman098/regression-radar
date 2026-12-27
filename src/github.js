@@ -117,15 +117,19 @@ async function failureMessage(res) {
   return `GitHub returned an error (${status}).${detail} Try again in a moment.`;
 }
 
-async function requestJson(url) {
+function authHeaders(token) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function requestJson(url, token) {
   let res;
   try {
-    res = await fetch(url, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    });
+    res = await fetch(url, { headers: authHeaders(token) });
   } catch {
     throw new GitHubError('Could not reach GitHub. Check your connection and try again.');
   }
@@ -141,12 +145,12 @@ function collapse(text) {
   return String(text ?? '').replace(/\s+/g, ' ').trim();
 }
 
-export async function fetchIssue(ref) {
+export async function fetchIssue(ref, { token } = {}) {
   if (!ref || !ref.owner || !ref.repo || !ref.issue) {
     throw new GitHubError('Choose a repository issue link first.');
   }
   const url = `${API}/repos/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}/issues/${encodeURIComponent(ref.issue)}`;
-  const issue = await requestJson(url);
+  const issue = await requestJson(url, token);
   if (issue && issue.pull_request) {
     throw new GitHubError('That link is a pull request, not an issue. Paste an issue link instead.');
   }
@@ -179,7 +183,7 @@ export function searchPlan(ref, title, before) {
   ];
 }
 
-export async function fetchFixedBugs(ref, onProgress, { title = '', before = null } = {}) {
+export async function fetchFixedBugs(ref, onProgress, { title = '', before = null, token = null } = {}) {
   if (!ref || !ref.owner || !ref.repo) {
     throw new GitHubError('Choose a GitHub repository first.');
   }
@@ -195,7 +199,7 @@ export async function fetchFixedBugs(ref, onProgress, { title = '', before = nul
       }
       step += 1;
       if (onProgress) onProgress({ page: step, found: bugs.length, done: false });
-      const result = await requestJson(`${API}/search/issues?${params}`);
+      const result = await requestJson(`${API}/search/issues?${params}`, token);
       const rows = result?.items;
       if (!Array.isArray(rows)) {
         throw new GitHubError('GitHub sent an unexpected answer. Try again in a moment.');

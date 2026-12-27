@@ -1,16 +1,16 @@
 [
  {
-  "name": "YARN deadlock, 2026",
+  "name": "Hadoop: a deadlock comes back",
   "project": "YARN",
   "key": "YARN-11935",
   "filed": "2026-02-23",
   "title": "Fix deadlock in TestRMHA#testTransitionedToStandbyShouldNotHang",
   "body": "*Problem* `testTransitionedToStandbyShouldNotHang` hangs and eventually times out after 100 seconds (YARN-11898 only added a timeout, it didn’t fix the root cause). *Root Cause* The test creates a deadlock between the RM lock and the dispatcher thread: 1. Thread `t` calls `rm.transitionToStandby(true)` and holds the RM monitor (method is `synchronized`) 2. Inside, the overridden `stopActiveServices()` sleeps 10 seconds (intentionally widening the window) 3. Meanwhile the main thread calls `updateApplicationState(null)` → triggers `StoreFencedException` 4. This emits `RMFatalEvent(STATE_STORE_FENCED)`, handled by the **async dispatcher thread** 5. The dispatcher thread calls `handleTransitionToStandByInNewThread()`, which is **synchronized** and needs the RM lock 6. At the same time `transitionToStandby(true)` stops the dispatcher and `join()`s the event thread 7. Deadlock: - `t` holds RM",
-  "version": "",
+  "version": "3.5.0",
   "unlinked": true
  },
  {
-  "name": "Kafka crash, 2019",
+  "name": "Kafka: the same crash, two years on",
   "project": "KAFKA",
   "key": "KAFKA-8255",
   "filed": "2019-04-18",
@@ -20,7 +20,7 @@
   "unlinked": true
  },
  {
-  "name": "NiFi wrong counts, 2018",
+  "name": "NiFi: wrong numbers again",
   "project": "NIFI",
   "key": "NIFI-5796",
   "filed": "2018-11-06",
@@ -30,7 +30,7 @@
   "unlinked": true
  },
  {
-  "name": "Svelte on GitHub, 2026",
+  "name": "Svelte: live from GitHub",
   "project": "__any__",
   "repo": "https://github.com/sveltejs/svelte/issues/18375",
   "key": "",
@@ -40,7 +40,7 @@
   "version": ""
  },
  {
-  "name": "Something new",
+  "name": "A bug nobody has seen",
   "project": "KAFKA",
   "key": "",
   "filed": "",

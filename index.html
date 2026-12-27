@@ -9,25 +9,123 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/style.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var shown = false;
+      var timer = null;
+      var message = 'The page could not load fully. Reload it, or check that your network allows cdn.jsdelivr.net and scripts from this site.';
+      function remove() {
+        var box = document.getElementById('load-error');
+        if (box && box.parentNode) box.parentNode.removeChild(box);
+        shown = false;
+      }
+      function show() {
+        if (root.dataset.ready === '1') return;
+        if (shown) return;
+        var host = document.getElementById('try');
+        if (!host) {
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show, { once: true });
+          return;
+        }
+        var box = document.createElement('p');
+        box.id = 'load-error';
+        box.className = 'load-error';
+        box.setAttribute('role', 'alert');
+        box.textContent = message;
+        host.insertBefore(box, host.firstChild);
+        shown = true;
+      }
+      function checkReady() {
+        if (root.dataset.ready === '1') remove();
+      }
+      window.addEventListener('error', function (event) {
+        var target = event && event.target;
+        if (!target || target === window || (target.tagName && target.tagName === 'SCRIPT')) {
+          show();
+        }
+      }, true);
+      timer = setTimeout(show, 10000);
+      document.addEventListener('DOMContentLoaded', function () {
+        checkReady();
+        if (root.dataset.ready === '1') clearTimeout(timer);
+        if (window.MutationObserver) {
+          new MutationObserver(checkReady).observe(root, { attributes: true, attributeFilter: ['data-ready'] });
+        }
+      });
+    })();
+  </script>
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <span class="name">Regression Radar</span>
-    <a href="https://github.com/shahaman098/regression-radar">Code</a>
-  </header>
+  <section class="band band-hero">
+    <div class="band-inner">
+      <header class="topbar">
+        <span class="brand">Regression Radar</span>
+        <nav class="topnav" aria-label="Main">
+          <a href="#how-it-works">How it works</a>
+          <a href="#proof">Test results</a>
+          <a href="https://github.com/shahaman098/regression-radar">Code</a>
+        </nav>
+      </header>
 
-  <main>
-    <section class="intro">
-      <h1>Has this bug been fixed before?</h1>
-      <p class="lede">Paste a bug report. A small AI model searches every bug the project already fixed, right here in your browser.</p>
-    </section>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1>Stop fixing the same bug twice.</h1>
+          <p class="hero-lede">Some new bug reports describe a fault the project already fixed. If nobody remembers, someone starts again from zero. Paste a report and see the earlier fix.</p>
+          <p class="hero-small">For the people who sort bug reports on open-source projects. Free, no account.</p>
+          <div class="hero-actions">
+            <a class="btn btn-filled" id="see-example" href="#result">See a real example</a>
+            <button class="btn btn-outline" id="hero-own" type="button">Check your own bug</button>
+          </div>
+        </div>
 
-    <div id="examples" class="examples" aria-label="Example bug reports"></div>
-    <p id="example-info" class="example-info" hidden></p>
+        <figure class="hero-picture" aria-label="A timeline from 2016 to 2026. YARN-5920 was fixed in November 2016. YARN-11935 was reported again in February 2026, nine years apart, and nobody linked them.">
+          <div class="timeline">
+            <a class="slip slip-old" href="https://issues.apache.org/jira/browse/YARN-5920" target="_blank" rel="noopener noreferrer">
+              <span class="slip-date">November 2016</span>
+              <span class="slip-key">YARN-5920</span>
+              <span class="slip-title">Fix deadlock in TestRMHA</span>
+              <span class="slip-stamp">Fixed</span>
+            </a>
 
-    <div class="layout">
-      <form id="check-form" novalidate>
+            <div class="thread-band" aria-hidden="true">
+              <svg class="thread-svg thread-tall" viewBox="0 0 100 120" preserveAspectRatio="none">
+                <path class="thread-draw" pathLength="1" d="M 14 -6 C 2 40, 24 80, 14 126" fill="none" stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span class="thread-note thread-note-tall">9 years apart. Nobody linked them.</span>
+            </div>
+
+            <a class="slip slip-new" href="https://issues.apache.org/jira/browse/YARN-11935" target="_blank" rel="noopener noreferrer">
+              <span class="slip-date">February 2026</span>
+              <span class="slip-key">YARN-11935</span>
+              <span class="slip-title">Fix deadlock in TestRMHA</span>
+              <span class="slip-stamp">Reported again</span>
+            </a>
+
+            <div class="thread-layer" aria-hidden="true">
+              <svg class="thread-svg thread-wide" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+                <path class="thread-draw" pathLength="1" d="M 430 160 C 640 160, 775 300, 775 590" fill="none" stroke="currentColor" stroke-width="7" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span class="thread-note thread-note-wide">9 years apart. Nobody linked them.</span>
+            </div>
+
+            <div class="year-axis" aria-hidden="true">
+              <span>2016</span><span>2017</span><span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-paper" id="try" aria-labelledby="try-heading">
+    <div class="band-inner">
+      <h2 id="try-heading" class="section-title">See it work on real reports</h2>
+      <div id="examples" class="examples" role="group" aria-label="Example bug reports"></div>
+      <p id="example-info" class="example-info" hidden></p>
+
+      <form id="check-form" novalidate hidden>
         <div class="field-row">
           <div class="field">
             <label for="project">Project</label>
@@ -57,36 +155,73 @@
         </div>
 
         <div class="actions">
-          <button type="submit" id="check-button">Check</button>
+          <button type="submit" id="check-button" class="btn btn-filled">Check</button>
         </div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </form>
 
-      <section id="result" class="result" aria-live="polite" aria-label="Result"></section>
+      <section id="result" class="result" aria-label="Result"></section>
     </div>
+  </section>
 
-    <section id="proof" aria-labelledby="proof-heading">
-      <h2 id="proof-heading">How well does it work?</h2>
+  <section class="band band-lilac" id="how-it-works" aria-labelledby="how-it-works-heading">
+    <div class="band-inner">
+      <h2 id="how-it-works-heading" class="section-title">How it works</h2>
+      <div class="how-steps">
+        <div class="how-step">
+          <h3>Your report</h3>
+          <p>Title, description and, if you know it, the version</p>
+        </div>
+        <span class="how-link" aria-hidden="true"></span>
+        <div class="how-step">
+          <h3>A small AI model on your device, plus keywords</h3>
+          <p>22 MB, trained on real duplicate bugs. No chatbot, no server of ours.</p>
+        </div>
+        <span class="how-link" aria-hidden="true"></span>
+        <div class="how-step">
+          <h3>The closest earlier fix</h3>
+          <p>Only bugs that are already fixed</p>
+        </div>
+        <span class="how-link" aria-hidden="true"></span>
+        <div class="how-step">
+          <h3>Proof you can check</h3>
+          <p>Matching sentences, and a plain rule for versions</p>
+        </div>
+      </div>
+      <div class="how-notes">
+        <p>GitHub, Jira and Linear can also suggest duplicates. Regression Radar looks only at bugs that are already fixed, shows why it thinks they match, and, for the built-in Apache projects, tells you whether your version should have the fix.</p>
+        <p>It can also run by itself: add the <a href="https://github.com/shahaman098/regression-radar#github-action">GitHub Action</a> to a repository and it checks every new issue.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-ink" id="proof" aria-labelledby="proof-heading">
+    <div class="band-inner">
+      <h2 id="proof-heading" class="section-title">Does it find the old fix?</h2>
       <div id="proof-figures" class="proof-figures"></div>
-      <p id="proof-summary" class="proof-summary"></p>
-      <p id="proof-apache" class="proof-summary"></p>
-      <p class="proof-link">
+      <p id="proof-summary" class="proof-caption"></p>
+      <p id="proof-apache" class="proof-apache"></p>
+      <p class="proof-links">
         <a href="https://github.com/shahaman098/regression-radar/blob/main/model/github-test-results.json">GitHub results</a>
         <a href="https://github.com/shahaman098/regression-radar/blob/main/model/test-results.json">Apache results</a>
       </p>
-    </section>
+      <p class="proof-why">Why it matters: in a study of Eclipse and Mozilla, 43% and 21% of duplicate reports came in after the original was already resolved. <a href="https://doi.org/10.1002/smr.2446">Read the study</a></p>
+    </div>
+  </section>
 
-    <section id="how" aria-labelledby="how-heading">
-      <h2 id="how-heading">What it cannot do</h2>
-      <ul>
+  <section class="band band-paper" id="how" aria-labelledby="how-heading">
+    <div class="band-inner">
+      <h2 id="how-heading" class="section-title">What it cannot do</h2>
+      <ul class="limits">
         <li>It finds similar reports. It does not prove two bugs have the same cause, so a person decides.</li>
         <li>It reads the title and the first 300 characters, in English.</li>
         <li>It misses many repeats, so finding nothing does not mean the bug is new.</li>
         <li>For other GitHub repositories it reads up to 300 fixed issues: those that share a word with your title, and the newest ones.</li>
       </ul>
-      <p>With the built-in projects, what you type stays in your browser. With a GitHub repository, its name and up to six words from your title go to GitHub's search, and nothing else you type is sent.</p>
-    </section>
-  </main>
+      <p class="privacy">With the built-in projects, what you type stays in your browser. With a GitHub repository, its name and up to six words from your title go to GitHub's search, and nothing else you type is sent.</p>
+      <p class="footer-line">Built by one person for ForgeHacks, December 2026. Bug reports: public Apache tracker and GitHub. Not affiliated with either.</p>
+    </div>
+  </section>
 
   <noscript>
     <p>Regression Radar needs JavaScript to run the model in your browser. Turn on JavaScript and reload the page.</p>

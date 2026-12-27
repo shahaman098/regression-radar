@@ -5,7 +5,8 @@ import { embed } from './model.js';
 import { releaseCheck, releaseText } from './release.js';
 import {
   VERDICT_TEXT, UNLINKED_TEXT, calibrationLine, exampleNoteParts,
-  proofFigures, proofSummary, proofApacheSummary, leaveOutKey,
+  proofApacheSummary, leaveOutKey,
+  formatFiledDate, gapText, plainText, replyText, nextStep, versionAnswer, proofBars, proofCaption,
 } from './logic.js';
 
 const ANY_PROJECT = '__any__';
@@ -26,10 +27,12 @@ const exampleInfoEl = document.getElementById('example-info');
 const proofFiguresEl = document.getElementById('proof-figures');
 const proofSummaryEl = document.getElementById('proof-summary');
 const proofApacheEl = document.getElementById('proof-apache');
+const heroOwnButton = document.getElementById('hero-own');
 
 const state = {
   projects: [],
   examples: [],
+  exampleButtons: [],
   calibration: null,
   thresholds: null,
   projectCache: new Map(),
@@ -39,6 +42,10 @@ const state = {
   issueUrls: new Map(),
   filledIssue: null,
   activeExample: null,
+  activeButtonExample: null,
+  current: null,
+  searching: null,
+  searchEls: null,
 };
 
 let runId = 0;
@@ -81,6 +88,11 @@ function isNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+function todayIso() {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function issueHref(issueUrl, key) {
   if (!issueUrl) return null;
   try {
@@ -110,30 +122,284 @@ function issueAnchor(issueUrl, key) {
 
 function fixedMeta(resolved, versions) {
   const list = Array.isArray(versions) ? versions.filter(Boolean).map(String) : [];
+  const date = formatFiledDate(resolved);
   const parts = [];
-  if (resolved) parts.push(`Fixed on ${resolved}`);
+  if (date) parts.push(`Fixed on ${date}`);
   if (list.length) parts.push(`${list.length === 1 ? 'in version' : 'in versions'} ${list.join(', ')}`);
   return parts.length ? `${parts.join(' ')}.` : 'Fix date and version not given.';
 }
 
+// Long names such as testTransitionedToStandby may only wrap between words.
+function appendSoft(container, text) {
+  String(text ?? '').split(/(?<=[a-z0-9])(?=[A-Z])/).forEach((part, index) => {
+    if (index) container.append(document.createElement('wbr'));
+    container.append(document.createTextNode(part));
+  });
+}
+
+function sameText(a, b) {
+  return collapse(String(a ?? '')) === collapse(String(b ?? ''));
+}
+
 function appendMarked(container, sentence, words) {
   const marks = new Set((words || []).map((word) => String(word).toLowerCase()));
-  const tokens = String(sentence ?? '').match(/[A-Za-z0-9]+|[^A-Za-z0-9]+/g) || [];
+  const tokens = String(sentence ?? '').replace(/`/g, '').match(/[A-Za-z0-9]+|[^A-Za-z0-9]+/g) || [];
   for (const token of tokens) {
     if (/^[A-Za-z0-9]+$/.test(token) && marks.has(token.toLowerCase())) {
       const mark = document.createElement('mark');
-      mark.textContent = token;
+      appendSoft(mark, token);
       container.append(mark);
     } else {
-      container.append(document.createTextNode(token));
+      appendSoft(container, token);
     }
   }
 }
 
+/* ---------- Result: shared pieces ---------- */
+
+function fillNewReport(col, report, { linkKey = false, canEdit = false, evidence = null } = {}) {
+  col.replaceChildren();
+  col.append(el('h3', 'col-heading', 'New report'));
+  if (canEdit) {
+    const edit = el('button', 'text-button col-edit', 'Edit this report');
+    edit.type = 'button';
+    edit.addEventListener('click', openExampleForm);
+    col.append(edit);
+  }
+  const keyLine = el('p', 'report-key');
+  if (report.key) {
+    if (linkKey && report.href) {
+      const link = el('a', '', report.key);
+      link.href = report.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      keyLine.append(link);
+    } else {
+      keyLine.textContent = report.key;
+    }
+  } else {
+    keyLine.textContent = report.repo || report.projectLabel || 'Your report';
+  }
+  col.append(keyLine);
+  const date = formatFiledDate(report.date);
+  if (date) col.append(el('p', 'report-date', `Reported ${date}.`));
+  appendTitleAndQuote(col, report.title, evidence?.userSentence, evidence?.bugSentence);
+  const text = plainText(report.body, 320);
+  if (text) col.append(el('p', 'report-text', text));
+}
+
+// When the title is the best matching sentence, mark the title instead of repeating it.
+function appendTitleAndQuote(col, title, sentence, other) {
+  const isTitle = Boolean(sentence) && sameText(sentence, title);
+  if (title) {
+    const node = el('p', 'report-title');
+    appendMarked(node, title, isTitle ? sharedWords(sentence, other) : []);
+    col.append(node);
+  }
+  if (sentence && !isTitle) col.append(quoteBlock('Best matching sentence', sentence, other));
+}
+
+function quoteBlock(label, sentence, other) {
+  const quote = el('div', 'quote');
+  quote.append(el('span', 'quote-label', label));
+  const quoteText = el('p', 'quote-text');
+  appendMarked(quoteText, sentence, sharedWords(sentence, other));
+  quote.append(quoteText);
+  return quote;
+}
+
+function threadColumn(gap) {
+  const wrap = el('div', 'result-thread');
+  const ns = 'http://www.w3.org/2000/svg';
+  const makeSvg = (className, viewBox, d) => {
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', `result-thread-svg ${className}`);
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('class', 'thread-draw');
+    path.setAttribute('pathLength', '1');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'var(--thread)');
+    path.setAttribute('stroke-width', '6');
+    path.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(path);
+    return svg;
+  };
+  wrap.append(makeSvg('thread-horizontal', '0 0 200 60', 'M 0 30 C 60 2, 140 58, 200 30'));
+  wrap.append(makeSvg('thread-vertical', '0 0 60 160', 'M 30 0 C 6 50, 54 110, 30 160'));
+  if (gap) wrap.append(el('span', 'gap-label', gap));
+  return wrap;
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to a hidden text area below.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Result: searching placeholder (Fault 1) ---------- */
+
+function renderSearching(report) {
+  state.searchEls = null;
+  const fragment = document.createDocumentFragment();
+
+  const verdictEl = el('p', 'verdict verdict-searching', 'Checking this report...');
+  verdictEl.setAttribute('aria-live', 'polite');
+  fragment.append(verdictEl);
+
+  const columns = el('div', 'result-columns');
+
+  const left = el('article', 'result-col result-col-new');
+  fillNewReport(left, report, { canEdit: false });
+  columns.append(left);
+
+  columns.append(threadColumn(''));
+
+  const right = el('article', 'result-col result-col-searching');
+  right.append(el('h3', 'col-heading', 'Already fixed'));
+  const countEl = el('p', 'searching-title', 'Searching fixed bugs...');
+  right.append(countEl);
+  const bar = el('div', 'progress');
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', '100');
+  bar.setAttribute('aria-valuenow', '0');
+  bar.setAttribute('aria-label', 'Search progress');
+  const fill = el('div', 'progress-fill');
+  fill.style.width = '0%';
+  bar.append(fill);
+  right.append(bar);
+  const stepEl = el('p', 'progress-step', 'Starting...');
+  right.append(stepEl);
+  columns.append(right);
+
+  fragment.append(columns);
+
+  const facts = el('div', 'facts');
+  for (const label of ['Does your version have the fix?', 'What to do next', 'Tell the reporter']) {
+    const fact = el('div', 'fact');
+    fact.append(el('p', 'fact-label', label));
+    fact.append(el('p', 'fact-text', 'Waiting for the result.'));
+    facts.append(fact);
+  }
+  fragment.append(facts);
+
+  resultEl.replaceChildren(fragment);
+  state.current = null;
+  state.searching = report;
+  state.searchEls = { verdictEl, countEl, bar, fill, stepEl, left };
+  revealResult();
+}
+
+function updateSearchingReport(report) {
+  state.searching = report;
+  if (!state.searchEls || !state.searchEls.left) return;
+  fillNewReport(state.searchEls.left, report, { canEdit: false });
+}
+
+function setSearchingCount(count) {
+  if (!state.searchEls || !state.searchEls.countEl) return;
+  state.searchEls.countEl.textContent = count
+    ? `Searching ${formatCount(count)} fixed bugs...`
+    : 'Searching fixed bugs...';
+}
+
+function setSearchingProgress(percent, step) {
+  if (!state.searchEls) return;
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  state.searchEls.bar.setAttribute('aria-valuenow', String(value));
+  state.searchEls.fill.style.width = `${value}%`;
+  if (step !== undefined) state.searchEls.stepEl.textContent = step;
+}
+
+/* ---------- Result: final answer ---------- */
+
+function buildFacts(info, verdictName) {
+  const facts = el('div', 'facts');
+
+  const versionFact = el('div', 'fact');
+  versionFact.append(el('p', 'fact-label', 'Does your version have the fix?'));
+  const answer = versionAnswer({
+    github: Boolean(info.github),
+    version: info.version,
+    answer: info.releaseLine,
+  });
+  versionFact.append(el('p', 'fact-text', answer));
+  facts.append(versionFact);
+
+  const nextFact = el('div', 'fact');
+  nextFact.append(el('p', 'fact-label', 'What to do next'));
+  nextFact.append(el('p', 'fact-text', nextStep(verdictName, info.release?.status || null)));
+  facts.append(nextFact);
+
+  const tellFact = el('div', 'fact');
+  tellFact.append(el('p', 'fact-label', 'Tell the reporter'));
+
+  let top = null;
+  if (verdictName !== 'none' && info.top3 && info.top3.length) top = info.top3[0];
+  let reply = null;
+  if (top) {
+    const key = top.bug[0];
+    const href = issueHref(info.issueUrl, key) || '';
+    const versionPart = !info.github && info.version && info.releaseLine ? info.releaseLine : '';
+    reply = replyText({ key, url: href, versionAnswer: versionPart });
+  }
+  info.reply = reply;
+
+  if (reply) {
+    const button = el('button', 'btn btn-outline', 'Copy a reply');
+    button.type = 'button';
+    const note = el('p', 'fact-note', 'Copies a comment. It is never posted.');
+    button.addEventListener('click', async () => {
+      const ok = await copyToClipboard(reply);
+      if (ok) {
+        button.textContent = 'Copied';
+      } else {
+        note.textContent = 'Could not copy. Select the text and copy it yourself.';
+      }
+    });
+    tellFact.append(button);
+    tellFact.append(note);
+  } else {
+    tellFact.append(el('p', 'fact-text', 'No earlier fix to point to.'));
+  }
+  facts.append(tellFact);
+  return facts;
+}
+
 function renderResult(info) {
+  state.searchEls = null;
+  state.searching = null;
+  state.current = info;
+
   const fragment = document.createDocumentFragment();
   const verdictName = info.verdict;
+
   const verdictEl = el('p', `verdict verdict-${verdictName}`, VERDICT_TEXT[verdictName] || VERDICT_TEXT.none);
+  verdictEl.setAttribute('aria-live', 'polite');
   fragment.append(verdictEl);
 
   const proofLine = calibrationLine(state.calibration, verdictName);
@@ -142,67 +408,69 @@ function renderResult(info) {
     fragment.append(el('p', 'calibration', `${proofLine}${note}`));
   }
 
-  if (verdictName === 'none') {
+  const columns = el('div', 'result-columns');
+  const report = info.newReport || {};
+
+  const left = el('article', 'result-col result-col-new');
+  const reportForLeft = { ...report, canEdit: Boolean(info.canEdit) };
+  if (info.issueUrl && report.key) {
+    const href = issueHref(info.issueUrl, report.key);
+    if (href) reportForLeft.href = href;
+  }
+  fillNewReport(left, reportForLeft, { linkKey: Boolean(reportForLeft.href), canEdit: Boolean(info.canEdit), evidence: info.evidence });
+  columns.append(left);
+
+  let top = null;
+  if (verdictName !== 'none' && info.top3 && info.top3.length) top = info.top3[0];
+  const gap = top && report.date ? gapText(top.bug[3], report.date) : '';
+  columns.append(top ? threadColumn(gap) : el('div', 'result-thread result-thread-empty'));
+
+  const right = el('article', 'result-col result-col-old');
+  right.append(el('h3', 'col-heading', 'Already fixed'));
+  if (top) {
+    const [key, title, body, resolved, versions] = top.bug;
+    const keyLine = el('p', 'report-key');
+    keyLine.append(issueAnchor(info.issueUrl, key));
+    right.append(keyLine);
+    right.append(el('p', 'report-meta', fixedMeta(resolved, versions)));
+    appendTitleAndQuote(right, String(title ?? ''), info.evidence?.bugSentence, info.evidence?.userSentence);
+    const plain = plainText(body, 320);
+    const oldText = plain && !/[.!?…)]$/.test(plain) ? `${plain}…` : plain;
+    if (oldText) right.append(el('p', 'report-text', oldText));
+  } else {
+    right.append(el('p', 'report-text', 'No earlier fix came close enough to compare.'));
     const closest = closestForNone(verdictName, info.top3);
     if (closest) {
       const line = el('p', 'closest');
       line.append(document.createTextNode(`${CLOSEST_TEXT} `));
       line.append(issueAnchor(info.issueUrl, closest.key));
       if (closest.title) line.append(document.createTextNode(` ${closest.title}`));
-      fragment.append(line);
+      right.append(line);
     }
-  } else if (info.top3 && info.top3.length) {
-    const top = info.top3[0];
-    const [key, title, , resolved, versions] = top.bug;
-    const article = el('article', 'top-match');
+  }
+  columns.append(right);
+  fragment.append(columns);
 
-    const keyLine = el('p', 'match-key');
-    keyLine.append(issueAnchor(info.issueUrl, key));
-    article.append(keyLine);
+  fragment.append(buildFacts(info, verdictName));
 
-    const heading = el('h2', 'match-heading', String(title ?? ''));
-    article.append(heading);
-
-    article.append(el('p', 'match-meta', fixedMeta(resolved, versions)));
-
-    if (info.evidence) {
-      const quotes = el('div', 'quotes');
-      const pairs = [
-        ['Your report', info.evidence.userSentence, info.evidence.bugSentence],
-        ['Earlier report', info.evidence.bugSentence, info.evidence.userSentence],
-      ];
-      for (const [label, sentence, other] of pairs) {
-        const quote = el('div', 'quote');
-        quote.append(el('span', 'quote-label', `${label}:`));
-        const quoteText = el('p', 'quote-text');
-        appendMarked(quoteText, sentence, sharedWords(sentence, other));
-        quote.append(quoteText);
-        quotes.append(quote);
-      }
-      article.append(quotes);
+  if (top && info.top3.length > 1) {
+    fragment.append(el('h3', 'also-heading', 'Also similar'));
+    const list = el('ol', 'other-matches');
+    for (const item of info.top3.slice(1)) {
+      const [otherKey, otherTitle, , otherResolved] = item.bug;
+      const li = el('li');
+      li.append(issueAnchor(info.issueUrl, otherKey));
+      const extra = [otherTitle, otherResolved ? `fixed ${otherResolved}` : ''].filter(Boolean).join(', ');
+      if (extra) li.append(document.createTextNode(` ${extra}`));
+      list.append(li);
     }
-    fragment.append(article);
-
-    if (info.top3.length > 1) {
-      const list = el('ol', 'other-matches');
-      for (const item of info.top3.slice(1)) {
-        const [otherKey, otherTitle, , otherResolved] = item.bug;
-        const li = el('li');
-        li.append(issueAnchor(info.issueUrl, otherKey));
-        const extra = [otherTitle, otherResolved ? `fixed ${otherResolved}` : ''].filter(Boolean).join(', ');
-        if (extra) li.append(document.createTextNode(` ${extra}`));
-        list.append(li);
-      }
-      fragment.append(list);
-    }
+    fragment.append(list);
   }
 
   if (info.example && info.example.unlinked === true
     && (verdictName === 'likely' || verdictName === 'possible')) {
     fragment.append(el('p', 'unlinked', UNLINKED_TEXT));
   }
-
-  if (info.releaseLine) fragment.append(el('p', 'release', info.releaseLine));
 
   fragment.append(el(
     'p',
@@ -216,7 +484,7 @@ function renderResult(info) {
 
 function scrollToResult() {
   if (window.innerWidth >= 800) return;
-  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  resultEl.scrollIntoView({ block: 'start' });
 }
 
 function revealResult() {
@@ -227,6 +495,9 @@ function revealResult() {
 
 function showError(id, message) {
   if (id !== runId) return;
+  state.searchEls = null;
+  state.searching = null;
+  state.current = null;
   statusEl.textContent = '';
   const text = el('p', 'error', message);
   text.setAttribute('role', 'alert');
@@ -235,6 +506,9 @@ function showError(id, message) {
 }
 
 function showStartupError(message) {
+  state.searchEls = null;
+  state.searching = null;
+  state.current = null;
   const text = el('p', 'error', message);
   text.setAttribute('role', 'alert');
   resultEl.replaceChildren(text);
@@ -255,20 +529,34 @@ function modelProgress(id, message, kind) {
   if (message.phase === 'load') {
     if (isNumber(message.progress)) {
       const percent = Math.max(0, Math.min(100, Math.round(message.progress)));
-      setStatus(id, `Loading the AI model: ${percent}%`);
+      const text = `Loading the AI model: ${percent}%`;
+      setStatus(id, text);
+      setSearchingProgress(percent * 0.25, text);
     } else {
-      setStatus(id, 'Loading the AI model...');
+      const text = 'Loading the AI model...';
+      setStatus(id, text);
+      setSearchingProgress(3, text);
     }
     return;
   }
   if (message.phase === 'embed') {
+    const total = Number(message.total) || 0;
+    const done = Number(message.done) || 0;
+    const fraction = total ? Math.min(1, done / total) : 0;
     const progressText = `${message.done} of ${message.total} done.`;
     if (kind === 'query') {
-      setStatus(id, `Reading the bug report on your device... ${progressText}`);
+      const text = `Reading the bug report on your device... ${progressText}`;
+      setStatus(id, text);
+      setSearchingProgress(25 + fraction * 10, text);
     } else if (kind === 'sentences') {
-      setStatus(id, `Reading sentences to find the closest quotes. ${progressText}`);
+      const text = `Reading sentences to find the closest quotes. ${progressText}`;
+      setStatus(id, text);
+      setSearchingProgress(90 + fraction * 8, text);
     } else {
-      setStatus(id, `Reading ${message.total} fixed bugs on your device. ${progressText}`);
+      const text = `Reading ${message.total} fixed bugs on your device. ${progressText}`;
+      setStatus(id, text);
+      if (total) setSearchingCount(total);
+      setSearchingProgress(50 + fraction * 38, text);
     }
   }
 }
@@ -354,6 +642,11 @@ async function bestEvidence(id, user, bug) {
   return { userSentence: best.user, bugSentence: best.bug };
 }
 
+function currentProjectLabel() {
+  const option = projectSelect.options[projectSelect.selectedIndex];
+  return option ? option.textContent : '';
+}
+
 async function runCheck({ scroll = false } = {}) {
   const id = ++runId;
   scrollResult = Boolean(scroll);
@@ -378,6 +671,20 @@ async function runCheck({ scroll = false } = {}) {
     }
   }
 
+  const chosenExample = state.activeExample;
+  const exampleFiled = chosenExample && chosenExample.filed ? chosenExample.filed : null;
+  const canEdit = Boolean(state.activeButtonExample);
+  let newReport = {
+    key: (chosenExample && chosenExample.key) || '',
+    repo: ref ? `${ref.owner}/${ref.repo}` : ((chosenExample && chosenExample.repo) || ''),
+    date: exampleFiled || todayIso(),
+    title,
+    body,
+    projectLabel: currentProjectLabel(),
+    canEdit,
+  };
+  renderSearching(newReport);
+
   let issueCreatedAt = null;
   if (ref && ref.issue) {
     const currentValue = repoInput.value.trim();
@@ -387,7 +694,9 @@ async function runCheck({ scroll = false } = {}) {
       issueCreatedAt = filled.createdAt;
     }
     if (!title || !issueCreatedAt) {
-      setStatus(id, `Reading issue #${ref.issue} from GitHub...`);
+      const readingText = `Reading issue #${ref.issue} from GitHub...`;
+      setStatus(id, readingText);
+      setSearchingProgress(3, readingText);
       try {
         const issueKey = `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()}#${ref.issue}`;
         let issue = state.issueCache.get(issueKey);
@@ -423,8 +732,18 @@ async function runCheck({ scroll = false } = {}) {
     return;
   }
 
+  newReport = {
+    ...newReport,
+    title,
+    body,
+    date: exampleFiled || issueCreatedAt || todayIso(),
+  };
+  updateSearchingReport(newReport);
+
   try {
-    setStatus(id, 'Reading the bug report on your device...');
+    const readingText = 'Reading the bug report on your device...';
+    setStatus(id, readingText);
+    setSearchingProgress(5, readingText);
     const report = { title, body: ref ? reportText(body) : body };
     const queryVectors = await embedSafe([textOf(report)], id, 'query');
     if (id !== runId) return;
@@ -442,16 +761,22 @@ async function runCheck({ scroll = false } = {}) {
       const repoKey = `${ref.owner.toLowerCase()}/${ref.repo.toLowerCase()} ${issueCreatedAt || ''} ${searchWords(title).join(' ')}`;
       let cached = state.githubCache.get(repoKey);
       if (!cached) {
-        setStatus(id, 'Searching GitHub for fixed issues...');
+        const searchText = 'Searching GitHub for fixed issues...';
+        setStatus(id, searchText);
+        setSearchingProgress(38, searchText);
         const rows = await fetchFixedBugs(ref, (progress) => {
           if (id !== runId) return;
-          setStatus(id, `Searching GitHub for fixed issues... ${progress.found} found so far.`);
+          const text = `Searching GitHub for fixed issues... ${progress.found} found so far.`;
+          setStatus(id, text);
+          setSearchingCount(progress.found);
+          setSearchingProgress(38 + Math.min(10, progress.page * 2), text);
         }, { title, before: issueCreatedAt });
         if (id !== runId) return;
         if (!rows.length) {
           showError(id, `No closed issues marked as completed were found in ${ref.owner}/${ref.repo}. Try another repository, or check that its fixed issues are closed as completed.`);
           return;
         }
+        setSearchingCount(rows.length);
         const bugVectors = await embedSafe(
           rows.map((bug) => textOf({ title: bug[1], body: bug[2] })),
           id,
@@ -481,8 +806,12 @@ async function runCheck({ scroll = false } = {}) {
       }
       issueUrl = `https://github.com/${encodeURIComponent(ref.owner)}/${encodeURIComponent(ref.repo)}/issues/`;
       keyword = keywordScores(report, buildKeywordIndex(bugs));
+      setSearchingCount(bugs.length);
+      setSearchingProgress(50, 'Comparing the report with the fixed bugs...');
     } else {
-      setStatus(id, 'Loading the fixed bug index...');
+      const loadText = 'Loading the fixed bug index...';
+      setStatus(id, loadText);
+      setSearchingProgress(40, loadText);
       const loaded = await loadProject(projectValue);
       if (id !== runId) return;
       bugs = loaded.json.bugs;
@@ -503,6 +832,8 @@ async function runCheck({ scroll = false } = {}) {
       }
       const cacheKey = example ? `${projectValue}:without:${example.key}` : projectValue;
       keyword = keywordScores(report, keywordIndexFor(cacheKey, bugs));
+      setSearchingCount(countBefore(bugs, before));
+      setSearchingProgress(52, 'Comparing the report with the fixed bugs on your device...');
     }
 
     if (id !== runId) return;
@@ -510,6 +841,7 @@ async function runCheck({ scroll = false } = {}) {
     const top3 = rank({ cosine, keyword, bugs, before, take: 3 });
     const verdictName = verdict(top3[0], thresholds);
     const topScore = top3[0]?.score ?? 0;
+    setSearchingProgress(86, 'Reading the closest sentences...');
 
     let evidence = null;
     if (verdictName !== 'none' && top3.length) {
@@ -522,12 +854,13 @@ async function runCheck({ scroll = false } = {}) {
       if (id !== runId) return;
     }
 
+    let release = null;
     let releaseLine = null;
     if (version && top3.length && verdictName !== 'none') {
       const topBug = top3[0].bug;
       const fixVersions = Array.isArray(topBug[4]) ? topBug[4].map((name) => ({ name: String(name) })) : [];
-      const check = releaseCheck([{ name: version }], { versions: fixVersions });
-      releaseLine = releaseText({ original: { key: topBug[0] }, release: check });
+      release = releaseCheck([{ name: version }], { versions: fixVersions });
+      releaseLine = releaseText({ original: { key: topBug[0] }, release });
     }
 
     renderResult({
@@ -539,6 +872,10 @@ async function runCheck({ scroll = false } = {}) {
       github: Boolean(ref),
       example,
       releaseLine,
+      release,
+      version,
+      newReport,
+      canEdit: Boolean(state.activeButtonExample),
       count: countBefore(bugs, before),
       ms: performance.now() - started,
     });
@@ -628,7 +965,17 @@ function renderExampleInfo() {
   exampleInfoEl.append(document.createTextNode(parts.after));
 }
 
+function updateExampleButtons() {
+  for (const item of state.exampleButtons) {
+    item.button.setAttribute('aria-pressed', item.example === state.activeButtonExample ? 'true' : 'false');
+  }
+}
+
 function forgetExample() {
+  if (state.activeButtonExample) {
+    state.activeButtonExample = null;
+    updateExampleButtons();
+  }
   if (!state.activeExample) return;
   state.activeExample = null;
   renderExampleInfo();
@@ -637,23 +984,39 @@ function forgetExample() {
 function renderProof(cal) {
   if (proofFiguresEl) {
     proofFiguresEl.replaceChildren();
-    for (const figure of proofFigures(cal)) {
-      const item = el('figure', 'proof-figure');
-      item.append(el('div', 'proof-number', figure.number));
-      item.append(el('figcaption', 'proof-label', figure.label));
-      proofFiguresEl.append(item);
+    const total = Number(cal?.github?.repeats) || 0;
+    for (const bar of proofBars(cal)) {
+      const row = el('div', `proof-row${bar.strong ? ' proof-row-strong' : ''}`);
+      const head = el('div', 'proof-row-head');
+      head.append(el('span', 'proof-bar-label', bar.label));
+      head.append(el('span', 'proof-bar-number', String(bar.value)));
+      row.append(head);
+      const track = el('div', 'proof-track');
+      const fill = el('div', 'proof-fill');
+      const width = total ? Math.max(0, Math.min(100, (bar.value / total) * 100)) : 0;
+      fill.style.width = `${width}%`;
+      track.append(fill);
+      row.append(track);
+      row.setAttribute('role', 'img');
+      row.setAttribute('aria-label', `${bar.label}: ${bar.value} of ${total}`);
+      proofFiguresEl.append(row);
     }
   }
   if (proofSummaryEl) {
-    const summary = proofSummary(cal);
-    proofSummaryEl.textContent = summary || '';
-    proofSummaryEl.hidden = !summary;
+    const caption = proofCaption(cal);
+    proofSummaryEl.textContent = caption || '';
+    proofSummaryEl.hidden = !caption;
   }
   if (proofApacheEl) {
     const summary = proofApacheSummary(cal);
     proofApacheEl.textContent = summary || '';
     proofApacheEl.hidden = !summary;
   }
+}
+
+function scrollToElement(node) {
+  if (!node) return;
+  node.scrollIntoView({ block: 'start' });
 }
 
 function applyExample(example, { scroll = false } = {}) {
@@ -672,9 +1035,53 @@ function applyExample(example, { scroll = false } = {}) {
   repoStatus.textContent = '';
   state.filledIssue = null;
   state.activeExample = example.key ? example : null;
+  state.activeButtonExample = example;
+  updateExampleButtons();
   renderExampleInfo();
   updateAnyField();
+  form.hidden = true;
   runCheck({ scroll });
+}
+
+function openOwnForm() {
+  clearTimeout(issueTimer);
+  issueSeq += 1;
+  state.filledIssue = null;
+  state.activeExample = null;
+  state.activeButtonExample = null;
+  state.current = null;
+  state.searchEls = null;
+  state.searching = null;
+  updateExampleButtons();
+  renderExampleInfo();
+  titleInput.value = '';
+  descInput.value = '';
+  versionInput.value = '';
+  repoInput.value = '';
+  repoStatus.textContent = '';
+  statusEl.textContent = '';
+  resultEl.replaceChildren();
+  updateAnyField();
+  form.hidden = false;
+  scrollToElement(form);
+  titleInput.focus({ preventScroll: true });
+}
+
+function openExampleForm() {
+  const example = state.activeButtonExample;
+  if (example) {
+    projectSelect.value = Array.from(projectSelect.options).some((option) => option.value === example.project)
+      ? example.project
+      : ANY_PROJECT;
+    repoInput.value = projectSelect.value === ANY_PROJECT ? (example.repo || '') : '';
+    titleInput.value = example.title || '';
+    descInput.value = example.body || '';
+    versionInput.value = example.version || '';
+    updateAnyField();
+  }
+  form.hidden = false;
+  scrollToElement(form);
+  titleInput.focus({ preventScroll: true });
 }
 
 function populateProjects() {
@@ -693,12 +1100,26 @@ function populateProjects() {
 
 function populateExamples() {
   examplesEl.replaceChildren();
+  state.exampleButtons = [];
   for (const example of state.examples) {
     const button = el('button', '', example.name || 'Example');
     button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => applyExample(example, { scroll: true }));
     examplesEl.append(button);
+    state.exampleButtons.push({ example, button });
   }
+  const own = el('button', 'own-button', 'Check your own bug');
+  own.type = 'button';
+  own.id = 'own-button';
+  own.addEventListener('click', openOwnForm);
+  examplesEl.append(own);
+}
+
+function markReady() {
+  document.documentElement.dataset.ready = '1';
+  const loadError = document.getElementById('load-error');
+  if (loadError) loadError.remove();
 }
 
 async function init() {
@@ -719,6 +1140,7 @@ async function init() {
     updateAnyField();
   } catch {
     showStartupError('Could not load the app data. Check your connection, reload the page and try again.');
+    markReady();
     return;
   }
   if (state.examples.length && state.projects.length) {
@@ -726,6 +1148,7 @@ async function init() {
   } else if (state.projects.length) {
     projectSelect.value = state.projects[0].project;
   }
+  markReady();
 }
 
 form.addEventListener('submit', (event) => {
@@ -756,5 +1179,7 @@ repoInput.addEventListener('blur', () => {
     fillFromIssue(ref, seq, value);
   }
 });
+
+if (heroOwnButton) heroOwnButton.addEventListener('click', openOwnForm);
 
 init();
