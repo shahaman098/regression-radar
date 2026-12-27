@@ -51,15 +51,7 @@ The first live search waits for a 22 MB model to download. Until then, the three
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Your bug report"] --> B["Small AI model<br/>compares meaning"]
-    A --> C["Keyword score<br/>catches exact names"]
-    B --> D["Closest<br/>earlier fix"]
-    C --> D
-    D --> E["Evidence<br/>matching sentences"]
-    D --> F["Version check<br/>plain rules, no AI"]
-```
+<img src="docs/images/how-it-works.svg" alt="Your report goes to a small AI model that compares meaning and a keyword score that catches exact names. Together they find the earlier fix, with evidence and a version check." width="860">
 
 Everything in this diagram runs in your browser. There is no chatbot and no server of ours.
 
