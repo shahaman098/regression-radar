@@ -146,7 +146,7 @@ We ran the check on a real Svelte issue ([#18375](https://github.com/sveltejs/sv
 
 It has also run live on this repository, as a small test. We filed four bugs we had really fixed here, then opened [a reworded repeat](https://github.com/shahaman098/regression-radar/issues/9) of one. It put the right fix first of the four but rated it a possible match, not a strong one, so it wrote the job summary and did not comment.
 
-We have not yet seen it post a comment live, and it has not run on anyone else's project.
+We then opened a second repeat, worded much closer to the original, and it [posted its comment](https://github.com/shahaman098/regression-radar/issues/10#issuecomment-8123713170) naming the right fix. Both were our own test issues. It has not run on anyone else's project.
 
 </details>
 
